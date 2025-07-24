@@ -1,5 +1,4 @@
 package com.Project.lms_backend.model;
-
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -30,3 +29,4 @@ public class User {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 }
+
