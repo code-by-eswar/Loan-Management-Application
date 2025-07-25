@@ -76,5 +76,7 @@ public class AuthService {
     }
 }
 
+<<<<<<< HEAD
+role = Role.valueOf(request.getRole().toUpperCase());
 
 
