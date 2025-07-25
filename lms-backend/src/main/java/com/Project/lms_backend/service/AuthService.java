@@ -28,7 +28,8 @@ public class AuthService {
         try {
             role = Role.valueOf(request.getRole().toUpperCase());
         } catch (IllegalArgumentException e) {
-            return "Invalid role. Allowed roles: ADMIN, LOANOFFICER, USER.";
+           return "Invalid role. Allowed roles: ADMIN, OFFICER, BORROWER.";
+
         }
 
         if (role == Role.ADMIN && userRepository.existsByRole(Role.ADMIN)) {
