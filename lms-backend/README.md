@@ -42,11 +42,21 @@ This is the backend for the Loan Management System (LMS), built with Spring Boot
 
 ## Project Structure
 
-- `src/main/java/com/Project/lms_backend/model` - Entity classes
+- `src/main/java/com/Project/lms_backend/model` - Entity classes (uses Lombok for boilerplate code reduction)
 - `src/main/java/com/Project/lms_backend/repository` - Spring Data JPA repositories
-- `src/main/java/com/Project/lms_backend/service` - Service layer
+- `src/main/java/com/Project/lms_backend/service` - Service layer (includes password hashing for security)
 - `src/main/java/com/Project/lms_backend/controller` - REST controllers
 - `src/main/resources/application.properties` - Configuration
+
+## Security
+
+- **Password Hashing:**  
+  User passwords are securely hashed using SHA-256 before being stored in the database. This helps protect user credentials in case of a data breach.
+
+## Lombok
+
+- The project uses [Lombok](https://projectlombok.org/) annotations (such as `@Data`) in model/entity classes to reduce boilerplate code for getters, setters, constructors, etc.
+- Make sure your IDE has the Lombok plugin enabled for proper code generation.
 
 ## Common Commands
 
