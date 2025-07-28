@@ -18,9 +18,12 @@ public class Otp {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String email;
+    // OTP will be linked to User via foreign key (user_id)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
-    @Column(name = "otp_code")
+    @Column(name = "otp_code", nullable = false)
     private String otpCode;
 
     private String type; // e.g., "LOGIN_VERIFICATION"
@@ -34,4 +37,4 @@ public class Otp {
     private LocalDateTime updatedAt;
 
     private LocalDateTime expiresAt;
-} 
+}
