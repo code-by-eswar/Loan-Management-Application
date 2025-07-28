@@ -59,3 +59,43 @@ public class AuthService {
         userRepository.save(user);
         return "User registered successfully.";
     }
+       // === LOGIN STEP-1: Email + Password + Role ===
+    public String loginWithOtp(LoginRequest request) {
+        Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
+        if (optionalUser.isEmpty()) {
+            return "User not found.";
+        }
+
+        User user = optionalUser.get();
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            return "Invalid password.";
+        }
+
+        if (!user.getRole().name().equalsIgnoreCase(request.getRole())) {
+            return "Role mismatch.";
+        }
+
+        String otpCode = otpService.generateAndSaveOtp(user, "LOGIN_VERIFICATION");
+        emailService.sendOtpEmail(user.getEmail(), otpCode);
+
+        return "OTP sent to your registered email.";
+    }
+
+    // === LOGIN STEP-2: OTP Verification ===
+    public String verifyLoginOtp(OtpRequest request) {
+        Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
+        if (optionalUser.isEmpty()) {
+            return "User not found.";
+        }
+
+        User user = optionalUser.get();
+
+        boolean valid = otpService.verifyOtp(user, request.getOtp(), "LOGIN_VERIFICATION");
+        if (!valid) {
+            return "Invalid or expired OTP.";
+        }
+
+        return "OTP verified. Login successful.";
+    }
+}
