@@ -97,5 +97,5 @@ public class AuthService {
         }
 
         return "OTP verified. Login successful.";
-    }
+}
 }
