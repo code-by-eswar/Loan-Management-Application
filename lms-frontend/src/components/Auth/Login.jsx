@@ -354,9 +354,9 @@
 // };
 
 // export default Login;
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Login = ({ onToggle }) => {
   const navigate = useNavigate();
@@ -575,7 +575,7 @@ const Login = ({ onToggle }) => {
                 Don't have an account?{' '}
                 <button
                   type="button"
-                  onClick={onToggle}
+                  onClick={() => navigate('/signup')}
                   className="text-blue-600 hover:text-blue-800 font-medium hover:underline focus:outline-none"
                 >
                   Register
