@@ -1,9 +1,8 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-
-
+ 
+ 
 const Signup = () => {
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "BORROWER" });
   const [message, setMessage] = useState("");
@@ -11,18 +10,18 @@ const Signup = () => {
   const [passwordError, setPasswordError] = useState("");
   const [passwordStrength, setPasswordStrength] = useState("");
   const navigate = useNavigate();
-
-
+ 
+ 
   const validateEmail = (email) => {
     // Simple email regex
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
-
+ 
   const validatePassword = (password) => {
     // At least 8 chars, one number, one special char
     return /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/.test(password);
   };
-
+ 
   const getPasswordStrength = (password) => {
     if (password.length < 8) return "Too short";
     let strength = 0;
@@ -35,7 +34,7 @@ const Signup = () => {
     if (strength === 4) return "Strong";
     return "";
   };
-
+ 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
@@ -47,8 +46,8 @@ const Signup = () => {
       setPasswordStrength(getPasswordStrength(value));
     }
   };
-
-
+ 
+ 
   const handleSignup = async (e) => {
     e.preventDefault();
     // Validate before submit
@@ -76,7 +75,7 @@ const Signup = () => {
       setMessage(err.response?.data || "Signup failed");
     }
   };
-
+ 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-100 to-indigo-100 p-4 relative">
       {/* Modular notification (toast) */}
@@ -122,7 +121,7 @@ const Signup = () => {
               required
             />
           </div>
-
+ 
           <div>
             <label className="block text-gray-700 mb-1">Email</label>
             <input
@@ -138,7 +137,7 @@ const Signup = () => {
               <p className="text-red-600 text-xs mt-1">{emailError}</p>
             )}
           </div>
-
+ 
           <div>
             <label className="block text-gray-700 mb-1">Password</label>
             <input
@@ -169,7 +168,7 @@ const Signup = () => {
               </div>
             )}
           </div>
-
+ 
           <button
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-200"
@@ -177,13 +176,12 @@ const Signup = () => {
             Sign Up
           </button>
         </form>
-
+ 
         {/* Message is now shown as a toast above */}
         {/* Already registered prompt removed */}
       </div>
     </div>
   );
 };
-
+ 
 export default Signup;
-
