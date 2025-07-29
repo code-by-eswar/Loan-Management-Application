@@ -28,36 +28,41 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 font-sans">
+    <div className="flex min-h-screen bg-gray-50">
       {/* Sidebar */}
-      <aside className="w-72 bg-white shadow-xl p-6 border-r border-gray-200 animate-slide-up">
-        <h2 className="text-3xl font-extrabold text-blue-700 mb-6 text-center">Admin Panel</h2>
-        <ul className="space-y-4">
-          {sidebarItems.map((item, index) => (
-            <li
-              key={index}
-              onClick={handleItemClick}
-              className="px-4 py-2 rounded-lg hover:bg-blue-100 hover:text-blue-700 transition cursor-pointer font-medium"
-            >
-              {item}
-            </li>
-          ))}
-          <li className="pt-4">
-            <button
-              onClick={handleLogout}
-              className="w-full bg-red-500 text-white font-semibold py-2 rounded-lg hover:bg-red-600 transition duration-300"
-            >
-              Logout
-            </button>
-          </li>
-        </ul>
+      <aside className="w-64 bg-white shadow-md p-4 flex flex-col">
+        <h2 className="text-2xl font-bold text-blue-800 mb-8 px-2 pt-4">Admin Panel</h2>
+        
+        <nav className="flex-1">
+          <ul className="space-y-2">
+            {sidebarItems.map((item, index) => (
+              <li key={index}>
+                <button
+                  onClick={handleItemClick}
+                  className="w-full text-left px-4 py-3 rounded-md hover:bg-blue-50 hover:text-blue-700 transition-colors duration-200 text-gray-700 font-medium"
+                >
+                  {item}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="p-2">
+          <button
+            onClick={handleLogout}
+            className="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200"
+          >
+            Logout
+          </button>
+        </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-12 animate-fade-in">
-        <div className="bg-white shadow-md rounded-lg p-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">Welcome, Admin 👋</h1>
-          <p className="text-lg text-gray-600">
+      <main className="flex-1 p-8">
+        <div className="bg-white rounded-lg shadow-sm p-6 max-w-4xl">
+          <h1 className="text-3xl font-bold text-gray-800 mb-3">Welcome, Admin 👋</h1>
+          <p className="text-gray-600">
             Select a section from the sidebar to manage the system efficiently and securely.
           </p>
         </div>

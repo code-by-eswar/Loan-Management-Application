@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import AuthPage from './components/Auth/AuthPage';
 
+import Signup from './components/Auth/SignUp';
 import LoginFailed from './components/Auth/LoginFailed';
 import UserDashboard from './components/User/UserDashboard';
 import AdminDashboard from './components/Admin/AdminDashboard';
@@ -22,7 +23,7 @@ function App() {
         <Routes>
             <Route path="/" element={<Home />} />
           <Route path="/login" element={<AuthPage />} />
-          
+          <Route path="/signup" element={<AuthPage />} />
           <Route path="/login-failed" element={<LoginFailed />} />
           <Route path="/userdashboard" element={<UserDashboard/>}/>
 
