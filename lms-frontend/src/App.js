@@ -9,6 +9,10 @@ import LoanOfficerDashboard from './components/Officer/LoanOfficerDashboard';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound'; // Assuming you have a NotFound component
 import './App.css'; // Ensure this file exists
+import Otp from './components/Auth/Otp';
+
+
+
 
 
 function App() {
@@ -25,6 +29,7 @@ function App() {
           <Route path="/admindashboard" element={<AdminDashboard />} />
           <Route path="/loanofficerdashboard" element={<LoanOfficerDashboard />} />
           <Route path="/not-found" element={<NotFound />} />
+          <Route path="/otp" element={<Otp />} />
         </Routes>
       </Router>
     </div>
