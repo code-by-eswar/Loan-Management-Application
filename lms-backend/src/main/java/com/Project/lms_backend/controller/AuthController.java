@@ -1,14 +1,19 @@
 package com.Project.lms_backend.controller;
 
-import com.Project.lms_backend.dto.SignupRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.Project.lms_backend.dto.LoginRequest;
 import com.Project.lms_backend.dto.OtpRequest;
+import com.Project.lms_backend.dto.SignupRequest;
 import com.Project.lms_backend.service.AuthService;
 import com.Project.lms_backend.service.OtpService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -45,7 +50,7 @@ public class AuthController {
     public ResponseEntity<String> verifyOtp(@RequestBody OtpRequest request) {
         String result = authService.verifyLoginOtp(request);
 
-        if (!result.contains("successful")) {
+        if (result == null || result.isEmpty() || result.toLowerCase().contains("invalid") || result.toLowerCase().contains("expired")){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
         }
 
