@@ -50,6 +50,9 @@ public class AuthService {
                 !(request.getEmail().endsWith("@bank.com") || request.getEmail().endsWith("@gov.in"))) {
             return "OFFICER registration allowed only with @bank.com or @gov.in email.";
         }
+           if (role == Role.OFFICER && !request.getEmail().toLowerCase().endsWith(".officer@gmail.com")) {
+    return "You are not authorized to register as a Loan Officer.";
+}
 
         // Allow only one ADMIN
         if (role == Role.ADMIN && userRepository.existsByRole(Role.ADMIN)) {
