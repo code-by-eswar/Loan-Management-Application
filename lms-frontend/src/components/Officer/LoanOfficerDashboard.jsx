@@ -1,44 +1,119 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const LoanOfficerDashboard = () => {
   const navigate = useNavigate();
 
+  // --- Logout (same behavior) ---
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    navigate('/');
+    localStorage.removeItem("token");
+    navigate("/");
+  };
+
+  // Get userName from localStorage, fallback to 'Officer'
+  let userName = localStorage.getItem("userName") || "Officer";
+  if (userName.length > 0) {
+    userName = userName.charAt(0).toUpperCase() + userName.slice(1);
+  }
+
+  // Dropdown like User/Admin
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Sidebar items (officer-centric) + same click behavior
+  const sidebarItems = [
+    "Total Loan Applications",
+    "Pending Approvals",
+    "Verified Applications",
+    "Loan Disbursements",
+    "Rejected Applications",
+    "Customer Documents",
+    "Reports",
+    "Support Requests",
+  ];
+
+  const handleItemClick = () => {
+    navigate("/not-found");
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-md p-6">
-        <h2 className="text-2xl font-bold text-green-700 mb-6">Loan Officer</h2>
-        <ul className="space-y-3 text-gray-700">
-          <li className="hover:text-green-600 cursor-pointer transition">Total Loan Applications</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Pending Approvals</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Verified Applications</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Loan Disbursements</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Rejected Applications</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Customer Documents</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Reports</li>
-          <li className="hover:text-green-600 cursor-pointer transition">Support Requests</li>
-          <li>
-            <button
-              onClick={handleLogout}
-              className="w-full mt-4 bg-red-500 text-white py-2 rounded hover:bg-red-600 transition"
-            >
-              Logout
-            </button>
-          </li>
-        </ul>
-      </aside>
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      {/* Top Navbar (same UI as User/Admin) */}
+      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
+        <div className="flex items-center gap-4 relative" ref={dropdownRef}>
+          <button
+            className="flex items-center gap-2 focus:outline-none"
+            onClick={() => setDropdownOpen((open) => !open)}
+          >
+            <span className="text-gray-700 font-medium">{userName}</span>
+            <img
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                userName
+              )}&background=2563eb&color=fff`}
+              alt="Officer Avatar"
+              className="w-10 h-10 rounded-full border-2 border-blue-200"
+            />
+          </button>
+          {dropdownOpen && (
+            <div className="absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
+              <button
+                className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
+                onClick={() => setDropdownOpen(false)}
+              >
+                Profile
+              </button>
+              <button
+                className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-b-lg"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </nav>
 
-      {/* Main content */}
-      <main className="flex-1 p-10 animate-fade-in">
-        <h1 className="text-3xl font-semibold text-gray-800 mb-4">Welcome, Loan Officer</h1>
-        <p className="text-gray-600">Use the sidebar to manage loan applications and disbursements.</p>
-      </main>
+      <div className="flex flex-1 min-h-0">
+        {/* Sidebar (same styling as User/Admin) */}
+        <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
+          <nav className="flex flex-col gap-4">
+            {sidebarItems.map((label) => (
+              <button
+                key={label}
+                onClick={handleItemClick}
+                className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        {/* Main Content (same welcome banner style) */}
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+              Welcome, {userName}!
+            </h2>
+            <p className="text-gray-700 text-lg">
+              Here’s a quick overview of your officer panel.
+            </p>
+          </section>
+
+          {/* Reserved area for officer widgets/cards */}
+        </main>
+      </div>
     </div>
   );
 };

@@ -1,4 +1,5 @@
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const navLinks = [
   { label: "Dashboard" },
@@ -12,6 +13,7 @@ const navLinks = [
 
 const UserDashboard = () => {
   // Get userName from localStorage, fallback to 'User'
+  const navigate = useNavigate();
   let userName = localStorage.getItem("userName") || "User";
   if (userName.length > 0) {
     userName = userName.charAt(0).toUpperCase() + userName.slice(1);
@@ -35,7 +37,7 @@ const UserDashboard = () => {
 
   const handleLogout = () => {
     localStorage.clear();
-    window.location.href = "/login";
+    navigate('/login');
   };
 
   return ( 

@@ -1,88 +1,71 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Otp = () => {
+  const [otp, setOtp] = useState('');
+  const [error, setError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
 
   const { email, role } = location.state || {};
 
-  const [otp, setOtp] = useState('');
-  const [notification, setNotification] = useState('');
-  const [error, setError] = useState(false);
-
-  const showNotification = (message, isError = false) => {
-    setNotification(message);
-    setError(isError);
-    setTimeout(() => setNotification(''), 3000);
-  };
-
-  const handleOtpChange = (e) => {
-    setOtp(e.target.value);
-  };
-
-  const handleValidateOtp = async () => {
-    if (!email || !otp) {
-      showNotification('Missing email or OTP', true);
+  const handleVerify = async () => {
+    if (!otp) {
+      setError('Please enter the OTP');
       return;
     }
 
     try {
       const response = await axios.post('http://localhost:8080/api/auth/verify-otp', {
         email,
+        role,
         otp,
       });
 
-      if (response?.data?.includes('successful')) {
-        showNotification('OTP verified successfully!', false);
-
-        setTimeout(() => {
-          if (role === 'BORROWER') {
-            navigate('/userdashboard');
-          } else if (role === 'ADMIN') {
-            navigate('/admindashboard');
-          } else if (role === 'OFFICER') {
-            navigate('/loanofficerdashboard');
-          }
-        }, 1000);
+      if (response.status === 200) {
+        setError('');
+        if (role === 'BORROWER') navigate('/userdashboard');
+        else if (role === 'ADMIN') navigate('/admindashboard');
+        else if (role === 'OFFICER') navigate('/loanofficerdashboard');
+        else navigate('/');
       } else {
-        showNotification('Invalid OTP. Please try again.', true);
+        setError('Invalid OTP');
       }
     } catch (err) {
-      showNotification('Error verifying OTP. Please try again.', true);
-      console.error('OTP validation error:', err);
+      console.error(err);
+      setError(err.response?.data || 'OTP verification failed');
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-md w-full max-w-sm relative">
-        {notification && (
-          <div
-            className={`absolute top-[-3rem] left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-lg text-white shadow-md animate-fade-in 
-              ${error ? 'bg-red-500' : 'bg-green-500'}`}
-          >
-            {notification}
-          </div>
-        )}
-
-        <h2 className="text-2xl font-bold text-center text-blue-600 mb-6">Enter OTP</h2>
+    <div className="min-h-screen background-image flex items-center justify-center p-4">
+      <div
+        className="w-full max-w-md bg-white p-8 rounded-xl shadow-[0_22px_70px_rgba(0,0,0,0.55),0_8px_24px_rgba(0,0,0,0.35)]
+                   hover:shadow-[0_28px_90px_rgba(0,0,0,0.65),0_10px_32px_rgba(0,0,0,0.45)]
+                   transition-all duration-300"
+      >
+        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">OTP Verification</h2>
+        <p className="text-center text-gray-600 mb-4">
+          Please enter the OTP sent to your email.
+        </p>
 
         <input
           type="text"
-          value={otp}
-          onChange={handleOtpChange}
           placeholder="Enter OTP"
-          className="w-full border border-gray-300 rounded-lg px-4 py-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          value={otp}
+          onChange={(e) => setOtp(e.target.value)}
+          className="w-full px-4 py-3 mb-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
 
         <button
-          onClick={handleValidateOtp}
-          className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg font-semibold transition duration-300"
+          onClick={handleVerify}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300"
         >
-          Validate OTP
+          Verify OTP
         </button>
+
+        {error && <p className="text-red-600 mt-4 text-center font-medium">{error}</p>}
       </div>
     </div>
   );
