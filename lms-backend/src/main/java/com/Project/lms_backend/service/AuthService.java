@@ -51,8 +51,6 @@ public class AuthService {
             return "OFFICER registration allowed only with @bank.com or @gov.in email.";
         }
 
-           if (role == Role.OFFICER && !request.getEmail().toLowerCase().endsWith(".officer@gmail.com")) {
-
         if (role == Role.OFFICER && !request.getEmail().toLowerCase().endsWith(".officer@gmail.com")) {
     return "You are not authorized to register as a Loan Officer.";
 }
