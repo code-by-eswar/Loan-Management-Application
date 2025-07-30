@@ -1,9 +1,8 @@
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 import Login from './components/Auth/Login';
-
+import CustomerSupportForm from './pages/CustomerSupportForm';
 import './App.css'; // Ensure this file exists
 import AdminDashboard from './components/Admin/AdminDashboard';
-import LoginFailed from './components/Auth/LoginFailed';
 import Otp from './components/Auth/Otp';
 import Signup from './components/Auth/SignUp';
 import LoanOfficerDashboard from './components/Officer/LoanOfficerDashboard';
@@ -23,9 +22,8 @@ function App() {
             <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/login-failed" element={<LoginFailed />} />
           <Route path="/userdashboard" element={<UserDashboard/>}/>
-
+          <Route path="/support" element={<CustomerSupportForm />} />
           <Route path="/admindashboard" element={<AdminDashboard />} />
           <Route path="/loanofficerdashboard" element={<LoanOfficerDashboard />} />
           <Route path="/not-found" element={<NotFound />} />
