@@ -1,72 +1,120 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
+  // --- Keep your existing logout logic ---
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    navigate('/');
+    localStorage.removeItem("token"); // your original logic
+    navigate("/");                    // your original logic
   };
 
+  // Get userName from localStorage, fallback to 'Admin'
+  let userName = localStorage.getItem("userName") || "Admin";
+  if (userName.length > 0) {
+    userName = userName.charAt(0).toUpperCase() + userName.slice(1);
+  }
+
+  // Dropdown (same behavior as UserDashboard)
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // --- Keep your existing sidebar items & click handler ---
   const sidebarItems = [
-    'User Management',
-    'Loan Applications',
-    'Loan Disbursement',
-    'Repayment Tracking',
-    'Analytics & Reports',
-    'Notifications',
-    'Document Verification',
-    'Loan Product Management',
-    'Transaction Logs',
-    'Role & Access Control',
-    'System Settings',
+    "User Management",
+    "Loan Applications",
+    "Loan Disbursement",
+    "Repayment Tracking",
+    "Analytics & Reports",
+    "Notifications",
+    "Document Verification",
+    "Manage Loans",
+    "Transaction Logs"
   ];
 
   const handleItemClick = () => {
-    navigate('/not-found');
+    navigate("/not-found"); // your original behavior
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-md p-4 flex flex-col">
-        <h2 className="text-2xl font-bold text-blue-800 mb-8 px-2 pt-4">Admin Panel</h2>
-        
-        <nav className="flex-1">
-          <ul className="space-y-2">
-            {sidebarItems.map((item, index) => (
-              <li key={index}>
-                <button
-                  onClick={handleItemClick}
-                  className="w-full text-left px-4 py-3 rounded-md hover:bg-blue-50 hover:text-blue-700 transition-colors duration-200 text-gray-700 font-medium"
-                >
-                  {item}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="p-2">
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      {/* Top Navbar (same UI as UserDashboard) */}
+      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
+        <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
-            onClick={handleLogout}
-            className="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-md transition-colors duration-200"
+            className="flex items-center gap-2 focus:outline-none"
+            onClick={() => setDropdownOpen((open) => !open)}
           >
-            Logout
+            <span className="text-gray-700 font-medium">{userName}</span>
+            <img
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                userName
+              )}&background=2563eb&color=fff`}
+              alt="Admin Avatar"
+              className="w-10 h-10 rounded-full border-2 border-blue-200"
+            />
           </button>
+          {dropdownOpen && (
+            <div className="absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
+              <button
+                className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
+                onClick={() => setDropdownOpen(false)}
+              >
+                Profile
+              </button>
+              <button
+                className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-b-lg"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
-      </aside>
+      </nav>
 
-      {/* Main Content */}
-      <main className="flex-1 p-8">
-        <div className="bg-white rounded-lg shadow-sm p-6 max-w-4xl">
-          <h1 className="text-3xl font-bold text-gray-800 mb-3">Welcome, Admin 👋</h1>
-          <p className="text-gray-600">
-            Select a section from the sidebar to manage the system efficiently and securely.
-          </p>
-        </div>
-      </main>
+      <div className="flex flex-1 min-h-0">
+        {/* Sidebar (same styling as UserDashboard) */}
+        <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
+          <nav className="flex flex-col gap-4">
+            {sidebarItems.map((label) => (
+              <button
+                key={label}
+                onClick={handleItemClick}
+                className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        {/* Main Content (same welcome banner UI as UserDashboard) */}
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+              Welcome, {userName}!
+            </h2>
+            <p className="text-gray-700 text-lg">
+              Here’s a quick overview of your admin control panel.
+            </p>
+          </section>
+
+          {/* Main content area intentionally left empty for now */}
+        </main>
+      </div>
     </div>
   );
 };

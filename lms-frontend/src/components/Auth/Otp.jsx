@@ -8,7 +8,6 @@ const Otp = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Get email and role from route state
   const { email, role } = location.state || {};
 
   const handleVerify = async () => {
@@ -40,22 +39,32 @@ const Otp = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
-        <h2 className="text-2xl font-semibold text-center mb-6">Enter OTP</h2>
+    <div className="min-h-screen background-image flex items-center justify-center p-4">
+      <div
+        className="w-full max-w-md bg-white p-8 rounded-xl shadow-[0_22px_70px_rgba(0,0,0,0.55),0_8px_24px_rgba(0,0,0,0.35)]
+                   hover:shadow-[0_28px_90px_rgba(0,0,0,0.65),0_10px_32px_rgba(0,0,0,0.45)]
+                   transition-all duration-300"
+      >
+        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">OTP Verification</h2>
+        <p className="text-center text-gray-600 mb-4">
+          Please enter the OTP sent to your email.
+        </p>
+
         <input
           type="text"
-          placeholder="OTP"
+          placeholder="Enter OTP"
           value={otp}
           onChange={(e) => setOtp(e.target.value)}
-          className="w-full px-4 py-2 mb-4 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full px-4 py-3 mb-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
+
         <button
           onClick={handleVerify}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition duration-200"
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300"
         >
           Verify OTP
         </button>
+
         {error && <p className="text-red-600 mt-4 text-center font-medium">{error}</p>}
       </div>
     </div>
