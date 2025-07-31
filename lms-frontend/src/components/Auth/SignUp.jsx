@@ -8,6 +8,7 @@ const Signup = () => {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordStrength, setPasswordStrength] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -196,7 +197,7 @@ const Signup = () => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
                 value={form.password}
                 onChange={handleChange}
@@ -222,8 +223,18 @@ const Signup = () => {
                   </span>
                 </div>
               )}
-            </div>
-
+            {/* Show Password Toggle */}
+  <div className="mt-2 flex items-center">
+    <input
+      type="checkbox"
+      id="showPassword"
+      checked={showPassword}
+      onChange={() => setShowPassword(!showPassword)}
+      className="mr-2"
+    />
+    <label htmlFor="showPassword" className="text-sm text-gray-700">Show Password</label>
+  </div>
+  </div>
             <button
               type="submit"
               disabled={isLoading}
