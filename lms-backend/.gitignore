@@ -35,3 +35,6 @@ build/
 
 ### .env file ###
 .env
+
+### pom.xml ###
+pom.xml
