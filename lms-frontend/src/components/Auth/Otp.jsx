@@ -22,10 +22,14 @@ const Otp = () => {
         role,
         otp,
       });
+
       console.log("OTP response:", response.data);
       localStorage.setItem("token", response.data); // because response.data is just the token string
       localStorage.setItem("userName", email.split('@')[0]);     // default name (you can update it later)
      // ✅ Optional: save name for display
+
+
+
       if (response.status === 200) {
         setError('');
         if (role === 'BORROWER') navigate('/userdashboard');

@@ -19,4 +19,3 @@ public class LmsBackendApplication {
     SpringApplication.run(LmsBackendApplication.class, args);
   }
 }
-
