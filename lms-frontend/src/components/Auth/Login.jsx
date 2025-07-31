@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -14,6 +14,7 @@ const Login = () => {
   const [notification, setNotification] = useState('');
   const [error, setError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = e => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -169,7 +170,8 @@ const Login = () => {
               </label>
               <input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
+
                 name="password"
                 placeholder="Enter your password"
                 required
@@ -177,6 +179,16 @@ const Login = () => {
                 onChange={handleChange}
                 className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
               />
+              <div className="mt-2 flex items-center">
+    <input
+      type="checkbox"
+      id="showPassword"
+      checked={showPassword}
+      onChange={() => setShowPassword(!showPassword)}
+      className="mr-2"
+    />
+    <label htmlFor="showPassword" className="text-sm text-gray-700">Show Password</label>
+  </div>
             </div>
 
             <button
