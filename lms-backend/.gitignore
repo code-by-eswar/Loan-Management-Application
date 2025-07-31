@@ -35,6 +35,11 @@ build/
 
 ### .env file ###
 .env
+<<<<<<< HEAD
 
 ### pom.xml ###
 pom.xml
+=======
+###.pom xml
+.pom.xml
+>>>>>>> e07e13fb7231963d6fd24f2e9141bfdb1ba925a6
