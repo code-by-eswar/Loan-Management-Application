@@ -1,8 +1,4 @@
-
 import { useEffect, useRef, useState } from "react";
-
-import React, { useState, useRef, useEffect } from "react";
-
 import { useNavigate } from "react-router-dom";
 
 const AdminDashboard = () => {
@@ -74,11 +70,7 @@ const AdminDashboard = () => {
             <div className="absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
               <button
                 className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
-
                 onClick={() => { setDropdownOpen(false); navigate("/profile"); }}
-
-                onClick={() => setDropdownOpen(false)}
-
               >
                 Profile
               </button>
