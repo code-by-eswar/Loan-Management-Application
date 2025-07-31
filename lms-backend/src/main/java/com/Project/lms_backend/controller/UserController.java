@@ -30,7 +30,7 @@ public class UserController {
         UserProfileResponse profile = userService.getUserProfile(email);
         return ResponseEntity.ok(profile);
     }
-
+    // used for profile update api
     @PutMapping("/profile")
     public ResponseEntity<String> updateProfile(@RequestHeader("Authorization") String token,
                                                 @RequestBody UserProfileUpdateRequest request) {
