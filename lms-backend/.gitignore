@@ -34,6 +34,11 @@ build/
 /.apt_generated_tests/
 
 ### .env file ###
+
 .env
 ###.pom xml
 .pom.xml
+
+###
+.env
+
