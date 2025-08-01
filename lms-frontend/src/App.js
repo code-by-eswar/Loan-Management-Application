@@ -9,7 +9,7 @@ import LoanOfficerDashboard from './components/Officer/LoanOfficerDashboard';
 import UserDashboard from './components/User/UserDashboard';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound'; // Assuming you have a NotFound component
-
+import Profile from './pages/Profile';
 
 
 
@@ -25,6 +25,7 @@ function App() {
           <Route path="/userdashboard" element={<UserDashboard/>}/>
           <Route path="/support" element={<CustomerSupportForm />} />
           <Route path="/admindashboard" element={<AdminDashboard />} />
+          <Route path="/profile" element={<Profile />} />
           <Route path="/loanofficerdashboard" element={<LoanOfficerDashboard />} />
           <Route path="/not-found" element={<NotFound />} />
           <Route path="/otp" element={<Otp />} />
