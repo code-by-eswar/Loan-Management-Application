@@ -5,18 +5,16 @@ import { useNavigate, Link } from "react-router-dom";
 const Signup = () => {
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "BORROWER" });
   const [message, setMessage] = useState("");
-  const [isError, setIsError] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordStrength, setPasswordStrength] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validatePassword = (password) =>
     /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/.test(password);
-
+  //Validation
   const getPasswordStrength = (password) => {
     if (password.length < 8) return "Too short";
     let strength = 0;
@@ -47,9 +45,8 @@ const Signup = () => {
     }
   };
 
-  const flashMessage = (text, ms = 4000, error = true) => {
+  const flashMessage = (text, ms = 4000) => {
     setMessage(text);
-    setIsError(error);
     if (ms > 0) setTimeout(() => setMessage(""), ms);
   };
 
@@ -58,36 +55,29 @@ const Signup = () => {
 
     if (!validateEmail(form.email)) {
       setEmailError("Invalid email format");
-      flashMessage("Signup failed: Invalid email format", 4000, true);
+      flashMessage("Signup failed: Invalid email format", 4000);
       return;
     }
     if (!validatePassword(form.password)) {
       setPasswordError("Password must be at least 8 characters, include a number and a special character");
-      flashMessage("Signup failed: Weak password", 4000, true);
+      flashMessage("Signup failed: Weak password", 4000);
       return;
     }
 
     setIsLoading(true);
     try {
       const res = await axios.post("http://localhost:8080/api/auth/signup", form);
-      flashMessage(res.data?.message || res.data || "Signup successful", 2000, false);
+      flashMessage(res.data?.message || res.data || "Signup successful", 2000);
       localStorage.setItem("userName", form.name);
       setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
-      flashMessage(err.response?.data || "Signup failed", 5000, true);
+      flashMessage(err.response?.data || "Signup failed", 5000);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Show error color for negative backend messages
-  const isNegativeMessage = typeof message === "string" && (
-    message.toLowerCase().includes("already registered") ||
-    message.toLowerCase().includes("failed") ||
-    message.toLowerCase().includes("error") ||
-    message.toLowerCase().includes("invalid")
-  );
-  const toastColor = (isError || isNegativeMessage) ? "bg-red-500" : "bg-emerald-500";
+  const success = message && !/fail|error/i.test(message);
 
   return (
     <div className="min-h-screen background-image">
@@ -97,36 +87,62 @@ const Signup = () => {
           <span className="text-xl font-bold text-blue-700">LoanMS</span>
         </div>
         <div className="flex gap-6">
-          <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium mt-2">Home</Link>
-          <Link to="/support" className="text-gray-700 hover:text-blue-600 font-medium mt-2">Support</Link>
-          <Link to="/login" className="bg-blue-600 text-white px-4 py-2 rounded font-medium shadow hover:bg-blue-700 transition">
+          <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium mt-2">
+            Home
+          </Link>
+          <Link to="/support" className="text-gray-700 hover:text-blue-600 font-medium mt-2">
+            Support
+          </Link>
+          <Link
+            to="/login"
+            className="bg-blue-600 text-white px-4 py-2 rounded font-medium shadow hover:bg-blue-700 transition"
+          >
             Login/Signup
           </Link>
         </div>
       </nav>
 
-      {/* Toast Message */}
+      {/* Toast */}
       {message && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
-          <div className={`rounded-lg p-4 text-white shadow-lg flex items-center ${toastColor}`}>
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              {(isError || isNegativeMessage) ? (
-                // Cross mark for error/negative
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                // Tick mark for success
+          <div
+            className={`rounded-lg p-4 text-white shadow-lg flex items-center ${
+              success ? "bg-emerald-500" : "bg-red-500"
+            }`}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-6 w-6 mr-2 flex-shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              {success ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              ) : (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               )}
             </svg>
             <span className="flex-grow">{message}</span>
-            <button onClick={() => setMessage("")} className="ml-2 text-white hover:text-gray-200">✕</button>
+            <button onClick={() => setMessage("")} className="ml-2 text-white hover:text-gray-200">
+              ✕
+            </button>
           </div>
         </div>
       )}
 
       {/* Signup Form */}
       <div className="flex items-center justify-center p-4 min-h-[calc(100vh-80px)]">
-        <div className="bg-white rounded-xl p-8 w-full max-w-md transition-all duration-300 border border-black/10 shadow-lg hover:shadow-xl">
+        <div
+          className="bg-white rounded-xl p-8 w-full max-w-md transition-all duration-300 border border-black/10
+                     shadow-[0_22px_70px_rgba(0,0,0,0.55),0_8px_24px_rgba(0,0,0,0.35)]
+                     hover:shadow-[0_28px_90px_rgba(0,0,0,0.65),0_10px_32px_rgba(0,0,0,0.45)]"
+        >
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">Create your account</h2>
           <p className="text-center text-gray-500 mb-8">Sign up to get started</p>
 
@@ -180,7 +196,7 @@ const Signup = () => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
               <input
-                type={showPassword ? "text" : "password"}
+                type="password"
                 name="password"
                 value={form.password}
                 onChange={handleChange}
@@ -206,16 +222,6 @@ const Signup = () => {
                   </span>
                 </div>
               )}
-              <div className="mt-2 flex items-center">
-                <input
-                  type="checkbox"
-                  id="showPassword"
-                  checked={showPassword}
-                  onChange={() => setShowPassword(!showPassword)}
-                  className="mr-2"
-                />
-                <label htmlFor="showPassword" className="text-sm text-gray-700">Show Password</label>
-              </div>
             </div>
 
             <button
@@ -229,7 +235,7 @@ const Signup = () => {
             </button>
           </form>
 
-          <div className="text-center text-sm text-gray-600 mt-6">
+          <div className="text-center text-sm text-gray-600 mt-6 space-y-3">
             <p>
               Already have an account?{" "}
               <button
@@ -239,6 +245,8 @@ const Signup = () => {
               >
                 Login
               </button>
+            </p>
+            <p>
             </p>
           </div>
         </div>
