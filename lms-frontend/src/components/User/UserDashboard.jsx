@@ -12,7 +12,6 @@ const navLinks = [
 ];
 
 const UserDashboard = () => {
-  // Get userName from localStorage, fallback to 'User'
   const navigate = useNavigate();
   let userName = localStorage.getItem("userName") || "User";
   if (userName.length > 0) {
@@ -22,7 +21,6 @@ const UserDashboard = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown on outside click
   React.useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -37,14 +35,16 @@ const UserDashboard = () => {
 
   const handleLogout = () => {
     localStorage.clear();
-    navigate('/login');
+    navigate("/login");
   };
 
-  return ( 
-    <div className="min-h-screen flex flex-col bg-gray-50">
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50 relative overflow-hidden">
       {/* Top Navbar */}
-      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
-        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
+      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md relative z-10">
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
+          LoanMS
+        </span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
             className="flex items-center gap-2 focus:outline-none"
@@ -52,7 +52,9 @@ const UserDashboard = () => {
           >
             <span className="text-gray-700 font-medium">{userName}</span>
             <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2563eb&color=fff`}
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                userName
+              )}&background=2563eb&color=fff`}
               alt="User Avatar"
               className="w-10 h-10 rounded-full border-2 border-blue-200"
             />
@@ -63,7 +65,7 @@ const UserDashboard = () => {
                 className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
                 onClick={() => {
                   setDropdownOpen(false);
-                  navigate('/profile');
+                  navigate("/profile");
                 }}
               >
                 Profile
@@ -79,7 +81,7 @@ const UserDashboard = () => {
         </div>
       </nav>
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 relative z-10">
         {/* Sidebar */}
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
           <nav className="flex flex-col gap-4">
@@ -97,10 +99,13 @@ const UserDashboard = () => {
 
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          {/* Welcome Banner */}
           <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">Welcome, {userName}!</h2>
-            <p className="text-gray-700 text-lg">Here's a quick overview of your loan management dashboard.</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+              Welcome, {userName}!
+            </h2>
+            <p className="text-gray-700 text-lg">
+              Here's a quick overview of your loan management dashboard.
+            </p>
           </section>
 
           {/* Main content area intentionally left empty for now */}
