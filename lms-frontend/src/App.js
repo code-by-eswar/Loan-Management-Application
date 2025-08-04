@@ -35,7 +35,7 @@ function App() {
             }
           />
           <Route
-            path="/officerdashboard"
+            path="/loanofficerdashboard"
             element={
               <PrivateRoute allowedRoles={["OFFICER"]}>
                 <LoanOfficerDashboard />
