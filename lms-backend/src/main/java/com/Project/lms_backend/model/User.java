@@ -17,19 +17,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 @Builder
 public class User implements UserDetails {
 
-import jakarta.persistence.*;
-import lombok.*;
-import java.time.LocalDateTime;
-
-@Entity
-@Table(name = "users")
-@Data // Generates getters, setters, toString, equals, and hashCode
-@NoArgsConstructor // No-arg constructor
-@AllArgsConstructor // All-arg constructor
-@Builder // Builder pattern support
-public class User {
-
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -47,7 +34,6 @@ public class User {
     private Boolean active = true;
 
     private LocalDateTime createdAt = LocalDateTime.now();
-
 
     // === UserDetails Interface Methods ===
 
@@ -81,7 +67,3 @@ public class User {
         return Boolean.TRUE.equals(active);
     }
 }
-
-}
-
-

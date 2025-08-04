@@ -5,6 +5,7 @@ const LoanOfficerDashboard = () => {
   const navigate = useNavigate();
 
   // --- Logout (same behavior) ---
+  //handle logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/");
