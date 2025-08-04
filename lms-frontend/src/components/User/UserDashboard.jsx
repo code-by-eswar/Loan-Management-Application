@@ -12,6 +12,7 @@ const navLinks = [
 ];
 
 const UserDashboard = () => {
+  // Get userName from localStorage, fallback to 'User'
   const navigate = useNavigate();
   let userName = localStorage.getItem("userName") || "User";
   if (userName.length > 0) {
@@ -21,6 +22,7 @@ const UserDashboard = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
+  // Close dropdown on outside click
   React.useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -39,9 +41,9 @@ const UserDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar */}
-      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md relative z-10">
+      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
         <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
           LoanMS
         </span>
@@ -81,7 +83,7 @@ const UserDashboard = () => {
         </div>
       </nav>
 
-      <div className="flex flex-1 min-h-0 relative z-10">
+      <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
           <nav className="flex flex-col gap-4">
@@ -99,6 +101,7 @@ const UserDashboard = () => {
 
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+          {/* Welcome Banner */}
           <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
             <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
               Welcome, {userName}!
