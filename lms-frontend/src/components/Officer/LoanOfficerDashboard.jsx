@@ -36,11 +36,7 @@ const LoanOfficerDashboard = () => {
     "Total Loan Applications",
     "Pending Approvals",
     "Verified Applications",
-    "Loan Disbursements",
     "Rejected Applications",
-    "Customer Documents",
-    "Reports",
-    "Support Requests",
   ];
 
   const handleItemClick = () => {
@@ -51,7 +47,9 @@ const LoanOfficerDashboard = () => {
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar (same UI as User/Admin) */}
       <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
-        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
+          LoanMS
+        </span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
             className="flex items-center gap-2 focus:outline-none"
@@ -70,7 +68,10 @@ const LoanOfficerDashboard = () => {
             <div className="absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
               <button
                 className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
-                onClick={() => { setDropdownOpen(false); navigate("/profile"); }}
+                onClick={() => {
+                  setDropdownOpen(false);
+                  navigate("/profile");
+                }}
               >
                 Profile
               </button>
