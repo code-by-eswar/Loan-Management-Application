@@ -1,34 +1,107 @@
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
-import Login from './components/Auth/Login';
-import CustomerSupportForm from './pages/CustomerSupportForm';
-import './App.css'; // Ensure this file exists
-import AdminDashboard from './components/Admin/AdminDashboard';
-import Otp from './components/Auth/Otp';
-import Signup from './components/Auth/SignUp';
-import LoanOfficerDashboard from './components/Officer/LoanOfficerDashboard';
-import UserDashboard from './components/User/UserDashboard';
-import Home from './pages/Home';
-import NotFound from './pages/NotFound'; // Assuming you have a NotFound component
-import Profile from './pages/Profile';
-
-
-
+import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import Login from "./components/Auth/Login";
+import CustomerSupportForm from "./pages/CustomerSupportForm";
+import "./App.css";
+import AdminDashboard from "./components/Admin/AdminDashboard";
+import ManageUsers from "./components/Admin/ManageUsers";
+import ManageLoans from "./components/Admin/ManageLoans";
+import LoanStatus from "./components/Admin/LoanStatus";
+import Otp from "./components/Auth/Otp";
+import Signup from "./components/Auth/SignUp";
+import LoanOfficerDashboard from "./components/Officer/LoanOfficerDashboard";
+import UserDashboard from "./components/User/UserDashboard";
+import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
+import Profile from "./pages/Profile";
+import PrivateRoute from "./components/PrivateRoute"; // ✅ Import private route
 
 function App() {
   return (
     <div className="App">
       <Router>
         <Routes>
-            <Route path="/" element={<Home />} />
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/userdashboard" element={<UserDashboard/>}/>
-          <Route path="/support" element={<CustomerSupportForm />} />
-          <Route path="/admindashboard" element={<AdminDashboard />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/loanofficerdashboard" element={<LoanOfficerDashboard />} />
-          <Route path="/not-found" element={<NotFound />} />
           <Route path="/otp" element={<Otp />} />
+          <Route path="/support" element={<CustomerSupportForm />} />
+          <Route path="/not-found" element={<NotFound />} />
+
+          {/* Protected Routes */}
+          <Route
+            path="/userdashboard"
+            element={
+              <PrivateRoute allowedRoles={["BORROWER"]}>
+                <UserDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/loanofficerdashboard"
+            element={
+              <PrivateRoute allowedRoles={["OFFICER"]}>
+                <LoanOfficerDashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admindashboard"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <AdminDashboard />
+              </PrivateRoute>
+            }
+          />
+          {/* Admin Sidebar Routes */}
+          <Route
+            path="/admin/users"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <ManageUsers />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/loans"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <LoanStatus/>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/documents"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <div>Document Verification Page</div>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-loans"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <ManageLoans />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/transactions"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <div>Transaction Logs Page</div>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN", "OFFICER", "BORROWER"]}>
+                <Profile />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </Router>
     </div>

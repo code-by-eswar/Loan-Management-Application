@@ -1,10 +1,10 @@
-import axios from 'axios';
-import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import axios from "axios";
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Otp = () => {
-  const [otp, setOtp] = useState('');
-  const [error, setError] = useState('');
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -12,32 +12,37 @@ const Otp = () => {
 
   const handleVerify = async () => {
     if (!otp) {
-      setError('Please enter the OTP');
+      setError("Please enter the OTP");
       return;
     }
 
     try {
-      const response = await axios.post('http://localhost:8080/api/auth/verify-otp', {
-        email,
-        role,
-        otp,
-      });
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/verify-otp",
+        {
+          email,
+          role,
+          otp,
+        }
+      );
       console.log("OTP response:", response.data);
       localStorage.setItem("token", response.data); // because response.data is just the token string
-      localStorage.setItem("userName", email.split('@')[0]);     // default name (you can update it later)
-     // ✅ Optional: save name for display
+      localStorage.setItem("userName", email.split("@")[0]);
+      localStorage.setItem("role", role);
+      // default name (you can update it later)
+      // ✅ Optional: save name for display
       if (response.status === 200) {
-        setError('');
-        if (role === 'BORROWER') navigate('/userdashboard');
-        else if (role === 'ADMIN') navigate('/admindashboard');
-        else if (role === 'OFFICER') navigate('/loanofficerdashboard');
-        else navigate('/');
+        setError("");
+        if (role === "BORROWER") navigate("/userdashboard");
+        else if (role === "ADMIN") navigate("/admindashboard");
+        else if (role === "OFFICER") navigate("/loanofficerdashboard");
+        else navigate("/");
       } else {
-        setError('Invalid OTP');
+        setError("Invalid OTP");
       }
     } catch (err) {
       console.error(err);
-      setError(err.response?.data || 'OTP verification failed');
+      setError(err.response?.data || "OTP verification failed");
     }
   };
 
@@ -48,7 +53,9 @@ const Otp = () => {
                    hover:shadow-[0_28px_90px_rgba(0,0,0,0.65),0_10px_32px_rgba(0,0,0,0.45)]
                    transition-all duration-300"
       >
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">OTP Verification</h2>
+        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">
+          OTP Verification
+        </h2>
         <p className="text-center text-gray-600 mb-4">
           Please enter the OTP sent to your email.
         </p>
@@ -68,7 +75,9 @@ const Otp = () => {
           Verify OTP
         </button>
 
-        {error && <p className="text-red-600 mt-4 text-center font-medium">{error}</p>}
+        {error && (
+          <p className="text-red-600 mt-4 text-center font-medium">{error}</p>
+        )}
       </div>
     </div>
   );

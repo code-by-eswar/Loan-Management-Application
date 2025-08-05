@@ -1,4 +1,3 @@
-
 package com.Project.lms_backend.Security.util;
 
 import java.nio.charset.StandardCharsets;
@@ -23,10 +22,11 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long expirationMs;
 
+    // ✅ Generate token with "ROLE_" prefix for Spring Security compatibility
     public String generateToken(User user) {
         return Jwts.builder()
                 .setSubject(user.getEmail())
-                .claim("role", user.getRole().name())
+                .claim("role", "ROLE_" + user.getRole().name()) // fixed line
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)), SignatureAlgorithm.HS256)
