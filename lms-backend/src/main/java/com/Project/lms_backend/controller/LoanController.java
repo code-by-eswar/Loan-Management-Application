@@ -1,15 +1,32 @@
 package com.Project.lms_backend.controller;
- 
+
+
 import com.Project.lms_backend.dto.LoanRequest;
 import com.Project.lms_backend.dto.LoanResponseDTO;
 import com.Project.lms_backend.service.LoanService;
- 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
- 
+
 import java.security.Principal;
 import java.util.List;
+
+@RestController
+@RequestMapping("/api/user")
+public class LoanController {
+
+    @Autowired
+    private LoanService loanService;
+
+    // ✅ 1. View all loans of the logged-in user
+    @GetMapping("/loans")
+    public ResponseEntity<List<LoanResponseDTO>> getUserLoans(Principal principal) {
+        String userEmail = principal.getName();  // From JWT token
+        List<LoanResponseDTO> loans = loanService.getLoansByUserEmail(userEmail);
+        return ResponseEntity.ok(loans);
+    }
+
 
 
 
@@ -21,3 +38,4 @@ import java.util.List;
         loanService.applyLoan(request, userEmail);
         return ResponseEntity.ok("Loan application submitted successfully.");
     }
+
