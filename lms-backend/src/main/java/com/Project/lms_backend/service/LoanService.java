@@ -11,6 +11,7 @@ import com.Project.lms_backend.repository.LoanProductRepository;
 import com.Project.lms_backend.repository.LoanRepository;
 import com.Project.lms_backend.repository.UserRepository;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -58,7 +59,33 @@ public class LoanService {
         }).collect(Collectors.toList());
     }
 
-
+  public void applyLoan(LoanRequest request, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+ 
+        LoanProduct product = loanProductRepository.findById(request.getProductId())
+                .orElseThrow(() -> new IllegalArgumentException("Loan product not found"));
+ 
+        Loan loan = new Loan();
+        loan.setUser(user);
+        loan.setProduct(product);
+        loan.setAmount(request.getAmount());
+        loan.setTermMonths(request.getTermMonths());
+        loan.setPurpose(request.getPurpose());
+        loan.setInterestRate(product.getInterestRate());
+ 
+        loan.setApplicantName(request.getApplicantName());
+        loan.setPhoneNumber(request.getPhoneNumber());
+        loan.setAadhaarNumber(request.getAadhaarNumber());
+        loan.setPanNumber(request.getPanNumber());
+        loan.setMonthlyIncome(request.getMonthlyIncome());
+ 
+        loan.setStatus(LoanStatus.PENDING);
+        loan.setOfficerReviewed(false);
+        loan.setOfficerRemark(null);
+ 
+        loanRepository.save(loan);
+    }
     // ✅ 3. Officer: Get ALL loans (no filter)
     public List<Loan> getAllLoans() {
         return loanRepository.findAll();
@@ -81,4 +108,12 @@ public class LoanService {
 
     
     }
+
+
+ 
+
+
+
+
+ 
 

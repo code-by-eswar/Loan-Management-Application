@@ -1,5 +1,6 @@
 package com.Project.lms_backend.controller;
 
+
 import com.Project.lms_backend.dto.LoanRequest;
 import com.Project.lms_backend.dto.LoanResponseDTO;
 import com.Project.lms_backend.service.LoanService;
@@ -24,5 +25,17 @@ public class LoanController {
         String userEmail = principal.getName();  // From JWT token
         List<LoanResponseDTO> loans = loanService.getLoansByUserEmail(userEmail);
         return ResponseEntity.ok(loans);
+    }
+
+
+
+
+
+// ✅ 2. Apply for a new loan
+    @PostMapping("/loan/apply")
+    public ResponseEntity<String> applyLoan(@RequestBody LoanRequest request, Principal principal) {
+        String userEmail = principal.getName();  // From JWT token
+        loanService.applyLoan(request, userEmail);
+        return ResponseEntity.ok("Loan application submitted successfully.");
     }
 
