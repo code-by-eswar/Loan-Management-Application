@@ -13,6 +13,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+
 @Configuration
 public class SecurityConfig {
 
@@ -27,6 +30,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // ✅ Public endpoints (login, register, OTP, etc.)
                 .requestMatchers("/api/auth/**").permitAll()
+
+                //public endpoints for support requests
+                .requestMatchers("/api/support/**").permitAll()
 
                 // ✅ BORROWER-only route
                 .requestMatchers("/api/user/loan/apply").hasRole("BORROWER")

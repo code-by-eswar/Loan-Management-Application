@@ -1,34 +1,31 @@
 package com.Project.lms_backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.Data;
+import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
 @Table(name = "loan_products")
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class LoanProduct {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String name;
 
     @Column(name = "interest_rate")
-    private Double interestRate;
+    private double interestRate;
+
+    @Column(name = "tenure_months")
+    private int tenureMonths;
 
     @Column(name = "min_amount")
-    private Double minAmount;
+    private double minAmount;
 
     @Column(name = "max_amount")
-    private Double maxAmount;
-
-    @Column(name = "tenure_months", nullable = false)
-    private Integer tenureMonths;
+    private double maxAmount;
 }

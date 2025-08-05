@@ -31,16 +31,27 @@ const AdminDashboard = () => {
   }, []);
 
   // --- Keep your existing sidebar items & click handler ---
+  // Sidebar items with label and route
   const sidebarItems = [
+
+    { label: "User Management", route: "/admin/users" },
+    { label: "Loan Applications", route: "/admin/loans" },
+    { label: "Document Verification", route: "/admin/documents" },
+    { label: "Manage Loans", route: "/admin/manage-loans" },
+    { label: "Transaction Logs", route: "/admin/transactions" }
+
     "Analytics & Reports",
     "Manage Loans",
     "User Management",
     "Loan Applications",
     "Transaction Logs",
+
   ];
 
-  const handleItemClick = () => {
-    navigate("/not-found"); // your original behavior
+  // Handle sidebar navigation and pass token as state
+  const token = localStorage.getItem("token");
+  const handleItemClick = (route) => {
+    navigate(route, { state: { token } });
   };
 
   return (
@@ -90,13 +101,13 @@ const AdminDashboard = () => {
         {/* Sidebar (same styling as UserDashboard) */}
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
           <nav className="flex flex-col gap-4">
-            {sidebarItems.map((label) => (
+            {sidebarItems.map((item) => (
               <button
-                key={label}
-                onClick={handleItemClick}
+                key={item.label}
+                onClick={() => handleItemClick(item.route)}
                 className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
               >
-                {label}
+                {item.label}
               </button>
             ))}
           </nav>

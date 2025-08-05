@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import axios from "axios";
 
 export default function CustomerSupportForm() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function CustomerSupportForm() {
 
   const validate = () => {
     const nameOk = form.name.trim().length > 0;
-    const mobileOk = /^[0-9]{10,15}$/.test(form.mobile.trim());
+    const mobileOk = /^[0-9]{10}$/.test(form.mobile.trim());
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
     return { nameOk, mobileOk, emailOk, all: nameOk && mobileOk && emailOk };
   };
@@ -30,56 +31,47 @@ export default function CustomerSupportForm() {
     setTimeout(() => setToast((t) => ({ ...t, show: false })), 4000);
   };
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const v = validate();
     if (!v.all) {
       let msg = "Please fix: ";
       const parts = [];
       if (!v.nameOk) parts.push("Name");
-      if (!v.mobileOk) parts.push("Mobile (10–15 digits)");
+      if (!v.mobileOk) parts.push("Mobile (10 digits only)");
       if (!v.emailOk) parts.push("Email");
       msg += parts.join(", ");
       notify(false, msg);
       return;
     }
 
-    notify(true, "We’ll get back to you. Your response is recorded.");
-    setForm({ name: "", mobile: "", email: "", query: "" });
+    try {
+      await axios.post("http://localhost:8080/api/support/submit", form);
+      notify(true, "We’ll get back to you. Your response is recorded.");
+      setForm({ name: "", mobile: "", email: "", query: "" });
+    } catch (error) {
+      notify(false, "Submission failed. Please try again.");
+      console.error("API Error:", error);
+    }
   };
 
   return (
     <div className="min-h-screen background-image">
-      {/* Fixed Navbar at top */}
+      {/* Navbar */}
       <nav className="flex items-center justify-between px-6 py-4 bg-white shadow-md sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <span className="text-xl font-bold text-blue-700">LoanMS</span>
         </div>
         <div className="flex gap-6">
-          <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium mt-2">
-            Home
-          </Link>
-          <Link to="/support" className="text-gray-700 hover:text-blue-600 font-medium mt-2">
-            Support
-          </Link>
-          <Link
-            to="/login"
-            className="bg-blue-600 text-white px-4 py-2 rounded font-medium shadow hover:bg-blue-700 transition"
-          >
-            Login/Signup
-          </Link>
+          <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium mt-2">Home</Link>
+          <Link to="/support" className="text-gray-700 hover:text-blue-600 font-medium mt-2">Support</Link>
+          <Link to="/login" className="bg-blue-600 text-white px-4 py-2 rounded font-medium shadow hover:bg-blue-700 transition">Login/Signup</Link>
         </div>
       </nav>
 
-      {/* Centered Form */}
+      {/* Form */}
       <div className="flex items-center justify-center p-4 min-h-[calc(100vh-80px)]">
-        <div
-          className="w-full max-w-md bg-white rounded-xl p-8 border border-black/10
-                   shadow-[0_22px_70px_rgba(0,0,0,0.55),0_8px_24px_rgba(0,0,0,0.35)]
-                   hover:shadow-[0_28px_90px_rgba(0,0,0,0.65),0_10px_32px_rgba(0,0,0,0.45)]
-                   transition-all duration-300"
-        >
-
+        <div className="w-full max-w-md bg-white rounded-xl p-8 border border-black/10 shadow-xl hover:shadow-2xl transition-all duration-300">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">Customer Support</h2>
           <p className="text-center text-gray-500 mb-8">Tell us your details. We’ll reach out shortly.</p>
 
@@ -104,9 +96,9 @@ export default function CustomerSupportForm() {
                 name="mobile"
                 value={form.mobile}
                 onChange={onChange}
-                placeholder="Enter Your Mobile Number"
+                placeholder="Enter 10-digit mobile number"
                 inputMode="numeric"
-                pattern="[0-9]*"
+                pattern="[0-9]{10}"
                 className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 required
               />
@@ -149,13 +141,11 @@ export default function CustomerSupportForm() {
         </div>
       </div>
 
-      {/* Toast */}
+      {/* Toast Message */}
       {toast.show && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
           <div
-            className={`rounded-lg p-4 text-white shadow-lg flex items-center ${
-              toast.ok ? "bg-emerald-600" : "bg-red-600"
-            }`}
+            className={`rounded-lg p-4 text-white shadow-lg flex items-center ${toast.ok ? "bg-emerald-600" : "bg-red-600"}`}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
