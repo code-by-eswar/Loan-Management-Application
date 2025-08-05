@@ -17,7 +17,7 @@ public class LoanOfficerController {
     @Autowired
     private LoanService loanService;
 
-    // View ALL loan applications (reviewed + not reviewed)
+    // View ALL the loan applications (reviewed + not reviewed)
     @GetMapping("/loans")
     public ResponseEntity<List<Loan>> getAllLoans() {
         return ResponseEntity.ok(loanService.getAllLoans());
