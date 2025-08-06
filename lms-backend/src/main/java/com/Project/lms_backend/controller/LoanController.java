@@ -39,3 +39,4 @@ public class LoanController {
         return ResponseEntity.ok("Loan application submitted successfully.");
     }
 
+}
