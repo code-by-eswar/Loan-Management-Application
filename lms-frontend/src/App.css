@@ -1,0 +1,6 @@
+.background-image {
+  background-image: url('./assets/background.jpg'); /* or '/background.jpg' if it's in public */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
