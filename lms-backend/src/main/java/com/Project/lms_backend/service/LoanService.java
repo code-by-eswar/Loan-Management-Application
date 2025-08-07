@@ -30,7 +30,27 @@ public class LoanService {
  
     @Autowired
     private LoanProductRepository loanProductRepository;
+      // ✅ 3. Officer: Get all loans
+    public List<Loan> getAllLoans() {
+        return loanRepository.findAll();
+    }
  
+    // ✅ 4. Officer: Review a loan
+    public void reviewLoan(Long loanId, String remark, String reviewedByEmail) {
+        Loan loan = loanRepository.findById(loanId)
+                .orElseThrow(() -> new RuntimeException("Loan not found"));
+
+        User officer = userRepository.findByEmail(reviewedByEmail)
+                .orElseThrow(() -> new RuntimeException("Officer not found"));
+
+        loan.setOfficerRemark(remark);
+        loan.setReviewedBy(officer);
+        loan.setOfficerReviewed(true);
+        loan.setStatus(LoanStatus.REVIEWED); // <-- Ensure status is updated
+
+        loanRepository.save(loan);
+    }
+
    
 
     // ✅ 5. Admin: Get all loans with user info
