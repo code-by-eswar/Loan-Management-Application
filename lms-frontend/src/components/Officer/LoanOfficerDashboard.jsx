@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import TotalLoanApplications from "./TotalLoanApplications";
+import PendingApprovals from "./PendingApprovals";
+
+// Sidebar items (officer-centric)
+const sidebarItems = [
+  { label: "Dashboard" },
+  { label: "Total Loan Applications" },
+  { label: "Pending Approvals" },
+  { label: "Verified Applications" },
+  { label: "Rejected Applications" },
+];
 
 const LoanOfficerDashboard = () => {
+
+  // Track which sidebar is selected
+  const [selectedSidebar, setSelectedSidebar] = useState(sidebarItems[0].label);
+
   const navigate = useNavigate();
 
-  // --- Logout (same behavior) ---
   //handle logout
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -31,27 +45,18 @@ const LoanOfficerDashboard = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Sidebar items (officer-centric) + same click behavior
-  const sidebarItems = [
-    "Total Loan Applications",
-    "Pending Approvals",
-    "Verified Applications",
-    "Loan Disbursements",
-    "Rejected Applications",
-    "Customer Documents",
-    "Reports",
-    "Support Requests",
-  ];
 
-  const handleItemClick = () => {
-    navigate("/not-found");
+  const handleItemClick = (route) => {
+    setSelectedSidebar(route);
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar (same UI as User/Admin) */}
       <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
-        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
+          LoanMS
+        </span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
             className="flex items-center gap-2 focus:outline-none"
@@ -70,7 +75,10 @@ const LoanOfficerDashboard = () => {
             <div className="absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
               <button
                 className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
-                onClick={() => { setDropdownOpen(false); navigate("/profile"); }}
+                onClick={() => {
+                  setDropdownOpen(false);
+                  navigate("/profile");
+                }}
               >
                 Profile
               </button>
@@ -89,13 +97,13 @@ const LoanOfficerDashboard = () => {
         {/* Sidebar (same styling as User/Admin) */}
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
           <nav className="flex flex-col gap-4">
-            {sidebarItems.map((label) => (
+            {sidebarItems.map((item) => (
               <button
-                key={label}
-                onClick={handleItemClick}
-                className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
+                key={item.label}
+                onClick={() => handleItemClick(item.label)}
+                className={`flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition ${selectedSidebar === item.label ? "bg-blue-50 text-blue-700" : ""}`}
               >
-                {label}
+                {item.label}
               </button>
             ))}
           </nav>
@@ -103,16 +111,23 @@ const LoanOfficerDashboard = () => {
 
         {/* Main Content (same welcome banner style) */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-              Welcome, {userName}!
-            </h2>
-            <p className="text-gray-700 text-lg">
-              Here’s a quick overview of your officer panel.
-            </p>
-          </section>
-
-          {/* Reserved area for officer widgets/cards */}
+          {selectedSidebar === "Dashboard" && (
+            <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow animate-fade-in">
+              <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+                Welcome, {userName}!
+              </h2>
+              <p className="text-gray-700 text-lg">
+                Here’s a quick overview of your officer dashboard.
+              </p>
+            </section>
+          )}
+          {selectedSidebar === "Total Loan Applications" ? (
+            <>
+              
+              <TotalLoanApplications />
+            </>
+          ) : null}
+          {selectedSidebar === "Pending Approvals" && <PendingApprovals />}
         </main>
       </div>
     </div>
