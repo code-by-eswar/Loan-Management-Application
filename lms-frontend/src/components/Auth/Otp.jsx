@@ -5,6 +5,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 const Otp = () => {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
+
+  const [success, setSuccess] = useState(""); // ✅ For success message
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,18 +28,25 @@ const Otp = () => {
           otp,
         }
       );
+
       console.log("OTP response:", response.data);
       localStorage.setItem("token", response.data); // because response.data is just the token string
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
-      // default name (you can update it later)
-      // ✅ Optional: save name for display
+
+      if (role === "OFFICER") {
+        localStorage.setItem("officerEmail", email); // ✅ Only store for officer
+      }
+
       if (response.status === 200) {
         setError("");
-        if (role === "BORROWER") navigate("/userdashboard");
-        else if (role === "ADMIN") navigate("/admindashboard");
-        else if (role === "OFFICER") navigate("/loanofficerdashboard");
-        else navigate("/");
+        setSuccess("✅ OTP verified successfully! Redirecting...");
+        setTimeout(() => {
+          if (role === "BORROWER") navigate("/userdashboard");
+          else if (role === "ADMIN") navigate("/admindashboard");
+          else if (role === "OFFICER") navigate("/loanofficerdashboard");
+          else navigate("/");
+        }, 2000); // ✅ Wait 2 seconds
       } else {
         setError("Invalid OTP");
       }
@@ -78,6 +88,14 @@ const Otp = () => {
         {error && (
           <p className="text-red-600 mt-4 text-center font-medium">{error}</p>
         )}
+
+
+        {success && (
+          <p className="text-green-600 mt-4 text-center font-medium">
+            {success}
+          </p>
+        )}
+
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ const Profile = () => {
     })();
   }, [token]);
 
-  // Update profile with one API
+  // Update profile
   const handleSave = async () => {
     try {
       if (!user.name.trim()) {
@@ -69,6 +69,14 @@ const Profile = () => {
         err.response?.data?.message || "Failed to update profile or password."
       );
     }
+  };
+
+  // 🔁 Role-based dashboard redirection
+  const goToDashboard = () => {
+    const role = localStorage.getItem("role");
+    if (role === "ADMIN") navigate("/admindashboard");
+    else if (role === "OFFICER") navigate("/loanofficerdashboard");
+    else navigate("/userdashboard");
   };
 
   return (
@@ -101,7 +109,7 @@ const Profile = () => {
                 className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
                 onClick={() => {
                   setDropdownOpen(false);
-                  navigate("/userdashboard");
+                  goToDashboard();
                 }}
               >
                 Dashboard
@@ -201,7 +209,6 @@ const Profile = () => {
                 placeholder="Enter new password"
                 disabled={!editMode}
               />
-              {/* Show Password Checkbox */}
               {editMode && (
                 <div className="mt-2 flex items-center gap-2">
                   <input

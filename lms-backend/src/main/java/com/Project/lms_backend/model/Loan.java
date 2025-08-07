@@ -1,16 +1,9 @@
+
 package com.Project.lms_backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "loans")
@@ -21,14 +14,17 @@ public class Loan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // User who applied
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
-    private User user;  // Applicant
+    private User user;
 
+    // Loan product selected
     @ManyToOne
     @JoinColumn(name = "product_id", referencedColumnName = "id")
     private LoanProduct product;
 
+    // Loan details
     @Column(nullable = false)
     private Double amount;
 
@@ -46,18 +42,36 @@ public class Loan {
     private String purpose;
 
     @Column(name = "created_at", updatable = false)
-    private java.time.LocalDateTime createdAt = java.time.LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Officer/Admin who reviewed this loan
     @ManyToOne
     @JoinColumn(name = "reviewed_by", referencedColumnName = "id")
-    private User reviewedBy;  // Officer/Admin reviewer
+    private User reviewedBy;
 
+    // Reason for rejection (optional)
     @Column(columnDefinition = "TEXT")
-    private String reason;  // Rejection reason if applicable
+    private String reason;
 
-    // Enum for LoanStatus
+    // ➕ Fields for new flow — user identity info
+    private String applicantName;
+
+    private String phoneNumber;
+
+    private String aadhaarNumber;
+
+    private String panNumber;
+
+    private Double monthlyIncome;
+
+    // ➕ Officer review support
+    private boolean officerReviewed = false;
+
+    private String officerRemark;
+
     public enum LoanStatus {
         PENDING,
+        REVIEWED,
         APPROVED,
         REJECTED
     }

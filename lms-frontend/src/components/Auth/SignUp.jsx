@@ -204,6 +204,7 @@ const Signup = () => {
                 placeholder="Enter your password"
                 required
               />
+              
               {passwordError && <p className="text-red-600 text-xs mt-1">{passwordError}</p>}
               {form.password && (
                 <div className="mt-1">
