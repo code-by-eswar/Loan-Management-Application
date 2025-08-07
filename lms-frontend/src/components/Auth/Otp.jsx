@@ -33,19 +33,10 @@ const Otp = () => {
       localStorage.setItem("token", response.data); // because response.data is just the token string
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
-      // default name (you can update it later)
-      // ✅ Optional: save name for display
-      if (response.status === 200) {
-        setError("");
-        if (role === "BORROWER") navigate("/userdashboard");
-        else if (role === "ADMIN") navigate("/admindashboard");
-        else if (role === "OFFICER") navigate("/loanofficerdashboard");
-        else navigate("/");
 
-
-      localStorage.setItem("token", response.data);
-      localStorage.setItem("userName", email.split("@")[0]);
-      localStorage.setItem("role", role);
+      if (role === "OFFICER") {
+        localStorage.setItem("officerEmail", email); // ✅ Only store for officer
+      }
 
       if (response.status === 200) {
         setError("");
@@ -56,7 +47,6 @@ const Otp = () => {
           else if (role === "OFFICER") navigate("/loanofficerdashboard");
           else navigate("/");
         }, 2000); // ✅ Wait 2 seconds
-
       } else {
         setError("Invalid OTP");
       }

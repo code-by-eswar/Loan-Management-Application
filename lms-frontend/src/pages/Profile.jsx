@@ -75,7 +75,7 @@ const Profile = () => {
   const goToDashboard = () => {
     const role = localStorage.getItem("role");
     if (role === "ADMIN") navigate("/admindashboard");
-    else if (role === "OFFICER") navigate("/officerdashboard");
+    else if (role === "OFFICER") navigate("/loanofficerdashboard");
     else navigate("/userdashboard");
   };
 

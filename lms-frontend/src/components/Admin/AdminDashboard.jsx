@@ -1,22 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LoanStatus from "./LoanStatus";
+import ManageLoans from "./ManageLoans";
+import ManageUsers from "./ManageUsers";
+// import other admin components as needed
+
+const Dashboard = () => (
+  <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow animate-fade-in">
+    <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+      Welcome, Admin!
+    </h2>
+    <p className="text-gray-700 text-lg">
+      Here’s a quick overview of your admin dashboard.
+    </p>
+  </section>
+);
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
-  // --- Keep your existing logout logic ---
   const handleLogout = () => {
-    localStorage.removeItem("token"); // your original logic
-    navigate("/"); // your original logic
+    localStorage.removeItem("token");
+    navigate("/");
   };
 
-  // Get userName from localStorage, fallback to 'Admin'
   let userName = localStorage.getItem("userName") || "Admin";
   if (userName.length > 0) {
     userName = userName.charAt(0).toUpperCase() + userName.slice(1);
   }
 
-  // Dropdown (same behavior as UserDashboard)
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -30,37 +42,29 @@ const AdminDashboard = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // --- Keep your existing sidebar items & click handler ---
-  // Sidebar items with label and route
   const sidebarItems = [
-
-    { label: "User Management", route: "/admin/users" },
-    { label: "Loan Applications", route: "/admin/loans" },
-    { label: "Document Verification", route: "/admin/documents" },
-    { label: "Manage Loans", route: "/admin/manage-loans" },
-    { label: "Transaction Logs", route: "/admin/transactions" }
-
-    "Analytics & Reports",
-    "Manage Loans",
-    "User Management",
-    "Loan Applications",
-    "Transaction Logs",
-
+    { label: "Dashboard", component: "Dashboard" },
+    { label: "User Management", component: "ManageUsers" },
+    { label: "Loan Applications", component: "LoanStatus" },
+    { label: "Manage Loans", component: "ManageLoans" }
+    // Add more items as needed
   ];
 
-  // Handle sidebar navigation and pass token as state
-  const token = localStorage.getItem("token");
-  const handleItemClick = (route) => {
-    navigate(route, { state: { token } });
+  const [activeSection, setActiveSection] = useState("Dashboard");
+
+  const sectionComponents = {
+    "Dashboard": <Dashboard />,
+    "ManageUsers": <ManageUsers />,
+    "LoanStatus": <LoanStatus />,
+    "ManageLoans": <ManageLoans />
+    // Add more mappings as needed
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar (same UI as UserDashboard) */}
       <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
-        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
-          LoanMS
-        </span>
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
             className="flex items-center gap-2 focus:outline-none"
@@ -79,10 +83,7 @@ const AdminDashboard = () => {
             <div className="absolute right-0 top-full mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
               <button
                 className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-50 rounded-t-lg"
-                onClick={() => {
-                  setDropdownOpen(false);
-                  navigate("/profile");
-                }}
+                onClick={() => { setDropdownOpen(false); navigate("/profile"); }}
               >
                 Profile
               </button>
@@ -104,8 +105,9 @@ const AdminDashboard = () => {
             {sidebarItems.map((item) => (
               <button
                 key={item.label}
-                onClick={() => handleItemClick(item.route)}
-                className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
+                onClick={() => setActiveSection(item.component)}
+                className={`flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition
+                  ${activeSection === item.component ? "bg-blue-50 text-blue-700 font-bold" : ""}`}
               >
                 {item.label}
               </button>
@@ -115,16 +117,10 @@ const AdminDashboard = () => {
 
         {/* Main Content (same welcome banner UI as UserDashboard) */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-              Welcome, {userName}!
-            </h2>
-            <p className="text-gray-700 text-lg">
-              Here’s a quick overview of your admin control panel.
-            </p>
-          </section>
-
-          {/* Main content area intentionally left empty for now */}
+          {/* Dynamic section rendering based on active sidebar item */}
+          <div className="bg-white rounded-xl p-6 md:p-10 shadow">
+            {sectionComponents[activeSection]}
+          </div>
         </main>
       </div>
     </div>

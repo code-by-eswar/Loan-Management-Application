@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { FiDownload, FiSearch } from "react-icons/fi";
 
 export default function LoanStatus() {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState({ show: false, msg: "", ok: true });
+  const [filterUserId, setFilterUserId] = useState("");
+  const [filterStatus, setFilterStatus] = useState(""); // <-- NEW
+  const [filteredLoans, setFilteredLoans] = useState([]);
 
   const token = localStorage.getItem("token");
 
@@ -14,11 +18,25 @@ export default function LoanStatus() {
     },
   };
 
-  const BASE_URL = "http://localhost:8080/api/admin"; // 👈 Backend base URL
+  const BASE_URL = "http://localhost:8080/api/admin";
 
   useEffect(() => {
     fetchLoans();
   }, []);
+
+  useEffect(() => {
+    setFilteredLoans(
+      loans.filter((loan) => {
+        const matchesUserId = filterUserId
+          ? String(loan.user?.id || "").includes(filterUserId)
+          : true;
+        const matchesStatus = filterStatus
+          ? loan.status === filterStatus
+          : true;
+        return matchesUserId && matchesStatus;
+      })
+    );
+  }, [loans, filterUserId, filterStatus]);
 
   const fetchLoans = async () => {
     try {
@@ -32,10 +50,16 @@ export default function LoanStatus() {
     }
   };
 
-  const handleApprove = async (id) => {
+  const handleApprove = async (id, status) => {
+    if (status === "PENDING") {
+      setToast({ show: true, msg: "Loan hasn't been reviewed by officer yet.", ok: false });
+      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000);
+      return;
+    }
     try {
       const res = await axios.put(`${BASE_URL}/approve/${id}`, {}, axiosConfig);
       setToast({ show: true, msg: res.data, ok: true });
+      setTimeout(() => setToast({ show: false, msg: "", ok: true }), 3000); // Hide after 3s
       fetchLoans();
     } catch (err) {
       setToast({
@@ -43,13 +67,20 @@ export default function LoanStatus() {
         msg: err.response?.data || "Approve failed",
         ok: false,
       });
+      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000); // Hide after 3s
     }
   };
 
-  const handleReject = async (id) => {
+  const handleReject = async (id, status) => {
+    if (status === "PENDING") {
+      setToast({ show: true, msg: "Loan hasn't been reviewed by officer yet.", ok: false });
+      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000);
+      return;
+    }
     try {
       const res = await axios.put(`${BASE_URL}/reject/${id}`, {}, axiosConfig);
       setToast({ show: true, msg: res.data, ok: true });
+      setTimeout(() => setToast({ show: false, msg: "", ok: true }), 3000); // Hide after 3s
       fetchLoans();
     } catch (err) {
       setToast({
@@ -57,77 +88,151 @@ export default function LoanStatus() {
         msg: err.response?.data || "Reject failed",
         ok: false,
       });
+      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000); // Hide after 3s
     }
   };
 
+  // Dashboard summary
+  const total = loans.length;
+  const approved = loans.filter(l => l.status === "APPROVED").length;
+  const rejected = loans.filter(l => l.status === "REJECTED").length;
+  const pending = loans.filter(l => l.status === "PENDING").length;
+  const reviewed = loans.filter(l => l.status === "REVIEWED").length;
+
+  // Download CSV
+  const handleDownload = () => {
+    const headers = ["ID", "User", "Product", "Amount", "Purpose", "Officer", "Status"];
+    const rows = filteredLoans.map(l =>
+      [
+        l.id,
+        l.user?.name || "N/A",
+        l.product?.name || "N/A",
+        l.amount,
+        l.purpose || l.reason || "N/A",
+        l.reviewedBy?.name || "—",
+        l.status
+      ].join(",")
+    );
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "loan_statuses.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="p-4 md:p-8 min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 transition-colors duration-700">
-      <h2 className="text-2xl font-extrabold text-blue-800 mb-6 tracking-tight animate-fade-in-down">
-        Loan Applications
-      </h2>
+    <>
+      <h2 className="text-xl font-bold text-blue-800 mb-3 tracking-tight">Loan Applications</h2>
+      <div className="flex flex-wrap gap-2 mb-4 text-xs">
+        <span className="bg-white border rounded px-2 py-1 text-blue-700">Total: {total}</span>
+        <span className="bg-green-100 border border-green-200 rounded px-2 py-1 text-green-700">Approved: {approved}</span>
+        <span className="bg-yellow-100 border border-yellow-200 rounded px-2 py-1 text-yellow-700">Pending: {pending}</span>
+        <span className="bg-blue-100 border border-blue-200 rounded px-2 py-1 text-blue-700">Reviewed: {reviewed}</span>
+        <span className="bg-red-100 border border-red-200 rounded px-2 py-1 text-red-700">Rejected: {rejected}</span>
+      </div>
+
+      <div className="flex flex-col md:flex-row items-center gap-2 mb-3">
+        <div className="flex items-center bg-white rounded shadow px-2 py-1 w-full md:w-1/4">
+          <FiSearch className="text-blue-500 mr-2" />
+          <input
+            type="text"
+            placeholder="Filter by User ID"
+            value={filterUserId}
+            onChange={e => setFilterUserId(e.target.value)}
+            className="outline-none w-full bg-transparent text-xs"
+          />
+        </div>
+        <select
+          value={filterStatus}
+          onChange={e => setFilterStatus(e.target.value)}
+          className="px-2 py-1 rounded border bg-white text-gray-700 text-xs"
+        >
+          <option value="">All Statuses</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="PENDING">Pending</option>
+          <option value="REVIEWED">Reviewed</option>
+        </select>
+        <button
+          onClick={handleDownload}
+          className="flex items-center gap-1 bg-blue-600 text-white px-2 py-1 rounded shadow hover:bg-blue-700 text-xs"
+        >
+          <FiDownload />
+          Download CSV
+        </button>
+      </div>
 
       {toast.show && (
         <div
-          className={`fixed top-6 right-6 z-50 px-6 py-3 rounded-lg shadow-lg transition-all duration-500 animate-slide-in
+          className={`fixed top-6 right-6 z-50 px-4 py-2 rounded shadow transition-all duration-500 animate-slide-in
           ${toast.ok ? "bg-green-500 text-white" : "bg-red-500 text-white"}`}
         >
           {toast.msg}
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-xl p-6 transition-all duration-500 animate-fade-in-up">
+      <div className="bg-white rounded shadow p-2">
         {loading ? (
-          <div className="flex items-center justify-center h-32">
-            <svg className="animate-spin h-8 w-8 text-blue-600 mr-3" fill="none" viewBox="0 0 24 24">
+          <div className="flex items-center justify-center h-20">
+            <svg className="animate-spin h-6 w-6 text-blue-600 mr-2" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
             </svg>
-            <span className="text-blue-700 font-semibold">Loading loans...</span>
+            <span className="text-blue-700 font-semibold text-xs">Loading loans...</span>
           </div>
-        ) : loans.length === 0 ? (
-          <p className="text-gray-500 text-center py-8 animate-fade-in">No loan applications found.</p>
+        ) : filteredLoans.length === 0 ? (
+          <p className="text-gray-500 text-center py-4 text-xs">No loan applications found.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full border-separate border-spacing-y-2">
+            <table className="min-w-full text-xs">
               <thead>
-                <tr className="bg-blue-100 text-blue-800 animate-fade-in-down">
-                  <th className="p-3 rounded-l-lg">ID</th>
-                  <th className="p-3">User</th>
-                  <th className="p-3">Amount</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3 rounded-r-lg">Action</th>
+                <tr className="bg-blue-100 text-blue-800">
+                  <th className="p-2 rounded-l">ID</th>
+                  <th className="p-2">Applicant</th>
+                  <th className="p-2">Product</th>
+                  <th className="p-2">Amount</th>
+                  <th className="p-2">Purpose</th>
+                  <th className="p-2">Officer</th>
+                  <th className="p-2">Status</th>
+                  <th className="p-2 rounded-r">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {loans.map((loan, idx) => (
+                {filteredLoans.map((loan) => (
                   <tr
                     key={loan.id}
-                    className={`text-center bg-white shadow transition-transform duration-300 hover:scale-[1.02] hover:bg-blue-50 animate-fade-in-up`}
-                    style={{ animationDelay: `${idx * 60}ms` }}
+                    className="text-center bg-white hover:bg-blue-50"
                   >
-                    <td className="p-3 font-semibold text-blue-700">{loan.id}</td>
-                    <td className="p-3">{loan.user?.name || "N/A"}</td>
-                    <td className="p-3">₹{loan.amount}</td>
-                    <td className="p-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold
-                      ${loan.status === "APPROVED" ? "bg-green-100 text-green-700" :
-                        loan.status === "REJECTED" ? "bg-red-100 text-red-700" :
-                        "bg-yellow-100 text-yellow-700 animate-pulse"}`}>
+                    <td className="p-2 font-semibold text-blue-700">{loan.id}</td>
+                    <td className="p-2">{loan.applicantName || loan.user?.name || "N/A"}</td>
+                    <td className="p-2">{loan.product?.name || "N/A"}</td>
+                    <td className="p-2">₹{loan.amount}</td>
+                    <td className="p-2">{loan.purpose || loan.reason || "N/A"}</td>
+                    <td className="p-2">{loan.reviewedBy?.name || "—"}</td>
+                    <td className="p-2">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold
+                        ${loan.status === "APPROVED" ? "bg-green-100 text-green-700" :
+                          loan.status === "REJECTED" ? "bg-red-100 text-red-700" :
+                          loan.status === "REVIEWED" ? "bg-blue-100 text-blue-700" :
+                          "bg-yellow-100 text-yellow-700 animate-pulse"}`}>
                         {loan.status}
                       </span>
                     </td>
-                    <td className="p-3 space-x-2">
+                    <td className="p-2 space-x-1">
                       <button
-                        onClick={() => handleApprove(loan.id)}
-                        disabled={loan.status !== "PENDING"}
-                        className="bg-green-500 text-white px-4 py-1.5 rounded shadow hover:bg-green-600 focus:ring-2 focus:ring-green-300 transition disabled:opacity-50"
+                        onClick={() => handleApprove(loan.id, loan.status)}
+                        disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
+                        className="bg-green-500 text-white px-2 py-1 rounded shadow hover:bg-green-600 focus:ring-2 focus:ring-green-300 transition disabled:opacity-50 text-xs"
                       >
                         Approve
                       </button>
                       <button
-                        onClick={() => handleReject(loan.id)}
-                        disabled={loan.status !== "PENDING"}
-                        className="bg-red-500 text-white px-4 py-1.5 rounded shadow hover:bg-red-600 focus:ring-2 focus:ring-red-300 transition disabled:opacity-50"
+                        onClick={() => handleReject(loan.id, loan.status)}
+                        disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
+                        className="bg-red-500 text-white px-2 py-1 rounded shadow hover:bg-red-600 focus:ring-2 focus:ring-red-300 transition disabled:opacity-50 text-xs"
                       >
                         Reject
                       </button>
@@ -142,23 +247,13 @@ export default function LoanStatus() {
       {/* Animations */}
       <style>
         {`
-        @keyframes fade-in-up {
-          from { opacity: 0; transform: translateY(20px);}
-          to { opacity: 1; transform: translateY(0);}
-        }
-        @keyframes fade-in-down {
-          from { opacity: 0; transform: translateY(-20px);}
-          to { opacity: 1; transform: translateY(0);}
-        }
         @keyframes slide-in {
           from { opacity: 0; transform: translateX(40px);}
           to { opacity: 1; transform: translateX(0);}
         }
-        .animate-fade-in-up { animation: fade-in-up 0.6s both;}
-        .animate-fade-in-down { animation: fade-in-down 0.6s both;}
         .animate-slide-in { animation: slide-in 0.5s both;}
       `}
       </style>
-    </div>
+    </>
   );
 }

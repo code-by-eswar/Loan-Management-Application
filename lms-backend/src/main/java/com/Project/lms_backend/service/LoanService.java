@@ -31,81 +31,8 @@ public class LoanService {
     @Autowired
     private LoanProductRepository loanProductRepository;
  
-    // ✅ 1. View all loans for logged-in user
-    public List<LoanResponseDTO> getLoansByUserEmail(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
- 
-        List<Loan> loans = loanRepository.findByUser(user);
- 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
- 
-        return loans.stream().map(loan -> {
-            LoanResponseDTO dto = new LoanResponseDTO();
-            dto.setLoanId(loan.getId());
-            dto.setProductName(loan.getProduct().getName());
-            dto.setAmount(loan.getAmount());
-            dto.setTermMonths(loan.getTermMonths());
-            dto.setInterestRate(loan.getInterestRate());
-            dto.setStatus(loan.getStatus().name());
-            dto.setPurpose(loan.getPurpose());
- 
-            String formattedDate = loan.getCreatedAt().format(formatter);
-            dto.setCreatedAt(formattedDate);
- 
-            return dto;
-        }).collect(Collectors.toList());
-    }
- 
-    // ✅ 2. Apply for a loan
-    public void applyLoan(LoanRequest request, String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
- 
-        LoanProduct product = loanProductRepository.findById(request.getProductId())
-                .orElseThrow(() -> new IllegalArgumentException("Loan product not found"));
- 
-        Loan loan = new Loan();
-        loan.setUser(user);
-        loan.setProduct(product);
-        loan.setAmount(request.getAmount());
-        loan.setTermMonths(request.getTermMonths());
-        loan.setPurpose(request.getPurpose());
-        loan.setInterestRate(product.getInterestRate());
- 
-        loan.setApplicantName(request.getApplicantName());
-        loan.setPhoneNumber(request.getPhoneNumber());
-        loan.setAadhaarNumber(request.getAadhaarNumber());
-        loan.setPanNumber(request.getPanNumber());
-        loan.setMonthlyIncome(request.getMonthlyIncome());
- 
-        loan.setStatus(LoanStatus.PENDING);
-        loan.setOfficerReviewed(false);
-        loan.setOfficerRemark(null);
- 
-        loanRepository.save(loan);
-    }
- 
-    // ✅ 3. Officer: Get all loans
-    public List<Loan> getAllLoans() {
-        return loanRepository.findAll();
-    }
- 
-    // ✅ 4. Officer: Review a loan
-    public void reviewLoan(Long loanId, String remark, String reviewedByEmail) {
-        Loan loan = loanRepository.findById(loanId)
-                .orElseThrow(() -> new RuntimeException("Loan not found"));
- 
-        User officer = userRepository.findByEmail(reviewedByEmail)
-                .orElseThrow(() -> new RuntimeException("Officer not found"));
- 
-        loan.setOfficerRemark(remark);
-        loan.setReviewedBy(officer);
-        loan.setOfficerReviewed(true);
- 
-        loanRepository.save(loan);
-    }
- 
+   
+
     // ✅ 5. Admin: Get all loans with user info
     public List<Loan> getAllLoansWithUserDetails() {
         return loanRepository.findAll(); // includes user and product via JPA

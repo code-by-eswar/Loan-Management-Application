@@ -1,11 +1,15 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanStatus from "./LoanStatus"; // ✅ Make sure this exists
+import ApplyLoan from "../Loans/ApplyLoan";
+
+import ViewLoans from "../Loans/LoanProductsList";
 
 const navLinks = [
   { label: "Dashboard" },
   { label: "Apply Loan" },
   { label: "Loan Status" },
+  { label: "View Loans" },
   { label: "EMI Schedule" },
   { label: "Penalties" },
   { label: "Download Summary" },
@@ -53,8 +57,12 @@ const UserDashboard = () => {
             </p>
           </section>
         );
+      case "Apply Loan":
+        return <ApplyLoan />;
       case "Loan Status":
         return <LoanStatus />;
+      case "View Loans":
+        return <ViewLoans />;
       default:
         return (
           <div className="text-gray-600 mt-4">
@@ -132,14 +140,7 @@ const UserDashboard = () => {
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
 
           {/* Welcome Banner */}
-          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-              Welcome, {userName}!
-            </h2>
-            <p className="text-gray-700 text-lg">
-              Here's a quick overview of your loan management dashboard.
-            </p>
-          </section>
+       
 
           {/* Main content area intentionally left empty for now */}
 
