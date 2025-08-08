@@ -92,9 +92,45 @@ This is the backend for the Loan Management System (LMS), built with Spring Boot
 
 > For full details, see controller classes in src/main/java/com/Project/lms_backend/controller/
 
-## Contributing
+## Controllers
+- **AdminController**: Handles admin-specific operations.
+- **AdminUserController**: Manages admin user-related actions.
+- **AuthController**: Manages authentication, including login, signup, and OTP verification.
+- **LoanController**: Handles loan-related operations.
+- **LoanOfficerController**: Manages loan officer-specific actions.
+- **LoanProductController**: Handles loan product management.
+- **SupportController**: Manages customer support requests.
+- **UserController**: Handles user-specific operations.
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+## Services
+- **AdminUserService**: Provides services for admin user management.
+- **AuthService**: Handles authentication logic.
+- **EmailService**: Manages email notifications.
+- **LoanProductService**: Provides services for loan product management.
+- **LoanService**: Handles loan-related business logic.
+- **OtpService**: Manages OTP generation and validation.
+- **SupportRequestService**: Handles customer support requests.
+- **UserService**: Manages user-related operations.
+
+## Models
+- **AuditLog**: Represents audit logs for tracking changes.
+- **Document**: Represents documents related to loans.
+- **Emi**: Represents EMI schedules.
+- **Loan**: Represents loan details.
+- **LoanProduct**: Represents loan products.
+- **LoanStatus**: Represents the status of loans.
+- **Otp**: Represents OTP details.
+- **Penalty**: Represents penalties for late payments.
+- **Role**: Represents user roles.
+- **SupportRequest**: Represents customer support requests.
+- **User**: Represents user details.
+
+## Repositories
+- **LoanProductRepository**: Repository for loan products.
+- **LoanRepository**: Repository for loans.
+- **OtpRepository**: Repository for OTPs.
+- **SupportRequestRepository**: Repository for support requests.
+- **UserRepository**: Repository for user data.
 
 ## License
 
