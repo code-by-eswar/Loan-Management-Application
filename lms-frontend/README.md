@@ -52,6 +52,13 @@ This guide explains how we set up the React frontend for the Loan Management Sys
    npm install react-router-dom axios
    ```
 
+   *Additional packages used in the project:*
+
+   * **@headlessui/react** (for dropdowns and modals)
+   * **@heroicons/react** (for icons)
+   * **clsx** (for conditional class management)
+   * **date-fns** (for date formatting)
+
 4. **Run the Application**
 
    After installing the packages, use the following commands to start the app:
@@ -65,7 +72,7 @@ This guide explains how we set up the React frontend for the Loan Management Sys
 
 * **Home Page**: Added a dynamic EMI calculator for guest users to estimate total loan repayment, interest, and monthly EMI.
 
-* **Customer Support Page**: Created a static support form; to be connected to the backend for storing queries in future updates.
+* **Customer Support Page**: Created a static support form and implemented backend to save queries (name, email, mobile, message) into the database for further follow-up and tracking.
 
 * **Login and Signup**: Designed forms for user authentication.
 
@@ -78,6 +85,16 @@ This guide explains how we set up the React frontend for the Loan Management Sys
   * Admin Dashboard
   * Loan Officer Dashboard
   * Borrower/User Dashboard
+
+* **Apply Loan Functionality**: Implemented loan application feature for users. Users can view their loan history and submit new loan applications. Once submitted, the application is sent to the loan officer for review.
+
+* **Loan Officer Dashboard Enhancements**: Created views for total applications, pending applications, approved applications, and rejected applications.
+
+* **Admin Dashboard Enhancements**:
+
+  * **User Management**: Admin can view and manage borrower details by name or email.
+  * **Loan Application Management**: Admin can approve or reject loan applications.
+  * **Loan Product Management**: Admin can create, update, delete, and view loan products.
 
 All pages are styled using Tailwind CSS and designed for responsiveness and clean layout.
 

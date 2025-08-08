@@ -34,6 +34,7 @@ const Otp = () => {
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
 
+
       if (role === "OFFICER") {
         localStorage.setItem("officerEmail", email); // ✅ Only store for officer
       }
@@ -47,6 +48,16 @@ const Otp = () => {
           else if (role === "OFFICER") navigate("/loanofficerdashboard");
           else navigate("/");
         }, 2000); // ✅ Wait 2 seconds
+
+      // default name (you can update it later)
+      // ✅ Optional: save name for display
+      if (response.status === 200) {
+        setError("");
+        if (role === "BORROWER") navigate("/userdashboard");
+        else if (role === "ADMIN") navigate("/admindashboard");
+        else if (role === "OFFICER") navigate("/loanofficerdashboard");
+        else navigate("/");
+
       } else {
         setError("Invalid OTP");
       }
@@ -90,11 +101,13 @@ const Otp = () => {
         )}
 
 
+
         {success && (
           <p className="text-green-600 mt-4 text-center font-medium">
             {success}
           </p>
         )}
+
 
       </div>
     </div>
