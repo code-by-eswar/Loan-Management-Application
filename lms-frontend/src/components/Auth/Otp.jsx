@@ -36,6 +36,10 @@ const Otp = () => {
       localStorage.setItem("token", response.data);
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
+
+
+
+
       if (role === "OFFICER") {
         localStorage.setItem("officerEmail", email); // ✅ Only store for officer
       }
@@ -58,6 +62,8 @@ const Otp = () => {
 
 
         }, 2000); // ✅ Wait 2 seconds
+
+
 
 
 
@@ -122,6 +128,7 @@ const Otp = () => {
             {success}
           </p>
         )}
+
 
 
 
