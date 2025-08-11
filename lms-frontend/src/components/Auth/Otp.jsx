@@ -31,15 +31,14 @@ const Otp = () => {
         }
       );
 
+
       console.log("OTP response:", response.data);
-      localStorage.setItem("token", response.data); // because response.data is just the token string
+      localStorage.setItem("token", response.data);
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
-
       if (role === "OFFICER") {
         localStorage.setItem("officerEmail", email); // ✅ Only store for officer
       }
-
       if (response.status === 200) {
         setError("");
         setSuccess("✅ OTP verified successfully! Redirecting...");
@@ -48,7 +47,16 @@ const Otp = () => {
           else if (role === "ADMIN") navigate("/admindashboard");
           else if (role === "OFFICER") navigate("/loanofficerdashboard");
           else navigate("/");
+
+        }, 2000);
+
+      console.log("OTP response:", response.data);
+      localStorage.setItem("token", response.data); // because response.data is just the token string
+      localStorage.setItem("userName", email.split("@")[0]);
+      localStorage.setItem("role", role);
+
         }, 2000); // ✅ Wait 2 seconds
+
 
       // default name (you can update it later)
       // ✅ Optional: save name for display
