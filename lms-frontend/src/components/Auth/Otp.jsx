@@ -6,6 +6,7 @@ const Otp = () => {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
 
+
   const [success, setSuccess] = useState(""); // ✅ For success message
 
 
@@ -46,12 +47,20 @@ const Otp = () => {
           else if (role === "ADMIN") navigate("/admindashboard");
           else if (role === "OFFICER") navigate("/loanofficerdashboard");
           else navigate("/");
+
         }, 2000);
 
       console.log("OTP response:", response.data);
       localStorage.setItem("token", response.data); // because response.data is just the token string
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
+
+
+
+        }, 2000); // ✅ Wait 2 seconds
+
+
+
       // default name (you can update it later)
       // ✅ Optional: save name for display
       if (response.status === 200) {
@@ -104,11 +113,19 @@ const Otp = () => {
         )}
 
 
+
+
+
+
         {success && (
           <p className="text-green-600 mt-4 text-center font-medium">
             {success}
           </p>
         )}
+
+
+
+
 
       </div>
     </div>
