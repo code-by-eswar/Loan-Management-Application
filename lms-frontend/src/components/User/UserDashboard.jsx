@@ -78,6 +78,13 @@ const UserDashboard = () => {
   };
 
 
+
+
+  };
+
+
+
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar */}
@@ -145,6 +152,34 @@ const UserDashboard = () => {
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
 
           {/* Welcome Banner */}
+
+
+          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+              Welcome, {userName}!
+            </h2>
+            <p className="text-gray-700 text-lg">
+              Here's a quick overview of your loan management dashboard.
+            </p>
+          </section>
+
+
+
+
+       
+
+
+
+          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+              Welcome, {userName}!
+            </h2>
+            <p className="text-gray-700 text-lg">
+              Here's a quick overview of your loan management dashboard.
+            </p>
+          </section>
+
+
 
           <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
             <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
