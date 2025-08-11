@@ -2,19 +2,24 @@ import axios from "axios";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
+import { Listbox } from "@headlessui/react";
+
+const roles = ["BORROWER", "OFFICER", "ADMIN"];
+
 const Signup = () => {
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "BORROWER" });
   const [message, setMessage] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
+  const [passwordError, setPasswordError] = useState(""); 
   const [passwordStrength, setPasswordStrength] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validatePassword = (password) =>
     /^(?=.*[0-9])(?=.*[!@#$%^&*])[A-Za-z0-9!@#$%^&*]{8,}$/.test(password);
-  //Validation
+
   const getPasswordStrength = (password) => {
     if (password.length < 8) return "Too short";
     let strength = 0;
@@ -67,7 +72,7 @@ const Signup = () => {
     setIsLoading(true);
     try {
       const res = await axios.post("http://localhost:8080/api/auth/signup", form);
-      flashMessage(res.data?.message || res.data || "Signup successful", 2000);
+      flashMessage(res.data?.message || "Signup successful", 2000);
       localStorage.setItem("userName", form.name);
       setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
@@ -102,7 +107,7 @@ const Signup = () => {
         </div>
       </nav>
 
-      {/* Toast */}
+      {/* Toast Notification */}
       {message && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
           <div
@@ -148,21 +153,41 @@ const Signup = () => {
 
           <form onSubmit={handleSignup} className="space-y-5">
             {/* Role */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-              <select
-                name="role"
-                value={form.role}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                required
-              >
-                <option value="BORROWER">Borrower</option>
-                <option value="OFFICER">Loan Officer</option>
-                <option value="ADMIN">Admin</option>
-              </select>
-            </div>
-
+            <div className="z-10">
+                         <label className="block text-sm font-medium text-gray-700 mb-1">
+                           Role
+                         </label>
+                         <Listbox
+                           value={form.role}
+                           onChange={(value) => setForm({ ...form, role: value })}
+                         >
+                           <div className="relative">
+                             {/* Button with extra rounded corners */}
+                             <Listbox.Button className="w-full px-4 py-3 rounded-2xl border border-gray-300 text-left bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition">
+                               {form.role}
+                             </Listbox.Button>
+           
+                             {/* Dropdown options with extra rounded corners */}
+                             <Listbox.Options className="absolute w-full mt-2 bg-white border border-gray-300 rounded-2xl shadow-2xl z-10">
+                               {roles.map((role) => (
+                                 <Listbox.Option
+                                   key={role}
+                                   value={role}
+                                   className={({ active }) =>
+                                     `cursor-pointer px-4 py-2 rounded-xl mx-2 my-1 transition ${
+                                       active
+                                         ? "bg-blue-100 text-blue-800"
+                                         : "text-gray-900"
+                                     }`
+                                   }
+                                 >
+                                   {role}
+                                 </Listbox.Option>
+                               ))}
+                             </Listbox.Options>
+                           </div>
+                         </Listbox>
+                       </div>
             {/* Name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
@@ -196,7 +221,7 @@ const Signup = () => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
                 value={form.password}
                 onChange={handleChange}
@@ -204,7 +229,16 @@ const Signup = () => {
                 placeholder="Enter your password"
                 required
               />
-              
+              <div className="mt-2 flex items-center">
+                <input
+                  type="checkbox"
+                  id="showPassword"
+                  checked={showPassword}
+                  onChange={() => setShowPassword(!showPassword)}
+                  className="mr-2"
+                />
+                <label htmlFor="showPassword" className="text-sm text-gray-700">Show Password</label>
+              </div>
               {passwordError && <p className="text-red-600 text-xs mt-1">{passwordError}</p>}
               {form.password && (
                 <div className="mt-1">
@@ -246,8 +280,6 @@ const Signup = () => {
               >
                 Login
               </button>
-            </p>
-            <p>
             </p>
           </div>
         </div>

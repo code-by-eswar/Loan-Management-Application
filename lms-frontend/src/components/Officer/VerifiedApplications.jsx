@@ -15,7 +15,7 @@ const VerifiedApplications = () => {
       .then((res) => {
         const verified = res.data.filter(
           (loan) =>
-            loan.status === "REVIEWED" &&
+            (loan.status === "REVIEWED" || loan.status==="APPROVED" )&&
             loan.reviewedBy !== null &&
             loan.officerRemark !== null
         );

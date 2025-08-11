@@ -126,7 +126,9 @@ const Login = () => {
 
       {/* Login Form */}
       <div className="flex flex-1 items-center justify-center">
-        <div className="bg-white rounded-xl p-8 w-full max-w-md border border-black/10 shadow-xl">
+        <div className="bg-white rounded-xl p-8 w-full max-w-md transition-all duration-300 border border-black/10
+                     shadow-[0_22px_70px_rgba(0,0,0,0.55),0_8px_24px_rgba(0,0,0,0.35)]
+                     hover:shadow-[0_28px_90px_rgba(0,0,0,0.65),0_10px_32px_rgba(0,0,0,0.45)]">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">
             Welcome Back
           </h2>

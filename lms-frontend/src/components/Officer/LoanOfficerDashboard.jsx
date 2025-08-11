@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TotalLoanApplications from "./TotalLoanApplications";
 import PendingApprovals from "./PendingApprovals";
+import VerifiedApplications from "./VerifiedApplications";
 
 // Sidebar items (officer-centric)
 const sidebarItems = [
@@ -128,6 +129,7 @@ const LoanOfficerDashboard = () => {
             </>
           ) : null}
           {selectedSidebar === "Pending Approvals" && <PendingApprovals />}
+          {selectedSidebar === "Verified Applications" && <VerifiedApplications />}
         </main>
       </div>
     </div>
