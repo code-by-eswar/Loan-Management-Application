@@ -55,7 +55,10 @@ const Otp = () => {
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
 
+
+
         }, 2000); // ✅ Wait 2 seconds
+
 
 
       // default name (you can update it later)
@@ -111,11 +114,17 @@ const Otp = () => {
 
 
 
+
+
+
         {success && (
           <p className="text-green-600 mt-4 text-center font-medium">
             {success}
           </p>
         )}
+
+
+
 
 
       </div>
