@@ -1,12 +1,12 @@
 package com.Project.lms_backend.dto;
 
-import lombok.AllArgsConstructor;
+
 import lombok.Data;
 
 @Data
-@AllArgsConstructor
-public class UserProfileResponse {
+public class SupportRequestDto {
     private String name;
+    private String mobile;
     private String email;
-    private String role;
+    private String query;
 }

@@ -1,22 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LoanStatus from "./LoanStatus";
+import ManageLoans from "./ManageLoans";
+import ManageUsers from "./ManageUsers";
+// import other admin components as needed
+
+const Dashboard = () => (
+  <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow animate-fade-in">
+    <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+      Welcome, Admin!
+    </h2>
+    <p className="text-gray-700 text-lg">
+      Here’s a quick overview of your admin dashboard.
+    </p>
+  </section>
+);
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
-  // --- Keep your existing logout logic ---
   const handleLogout = () => {
-    localStorage.removeItem("token"); // your original logic
-    navigate("/");                    // your original logic
+    localStorage.removeItem("token");
+    navigate("/");
   };
 
-  // Get userName from localStorage, fallback to 'Admin'
   let userName = localStorage.getItem("userName") || "Admin";
   if (userName.length > 0) {
     userName = userName.charAt(0).toUpperCase() + userName.slice(1);
   }
 
-  // Dropdown (same behavior as UserDashboard)
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -30,21 +42,22 @@ const AdminDashboard = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // --- Keep your existing sidebar items & click handler ---
   const sidebarItems = [
-    "User Management",
-    "Loan Applications",
-    "Loan Disbursement",
-    "Repayment Tracking",
-    "Analytics & Reports",
-    "Notifications",
-    "Document Verification",
-    "Manage Loans",
-    "Transaction Logs"
+    { label: "Dashboard", component: "Dashboard" },
+    { label: "User Management", component: "ManageUsers" },
+    { label: "Loan Applications", component: "LoanStatus" },
+    { label: "Manage Loans", component: "ManageLoans" }
+    // Add more items as needed
   ];
 
-  const handleItemClick = () => {
-    navigate("/not-found"); // your original behavior
+  const [activeSection, setActiveSection] = useState("Dashboard");
+
+  const sectionComponents = {
+    "Dashboard": <Dashboard />,
+    "ManageUsers": <ManageUsers />,
+    "LoanStatus": <LoanStatus />,
+    "ManageLoans": <ManageLoans />
+    // Add more mappings as needed
   };
 
   return (
@@ -89,13 +102,14 @@ const AdminDashboard = () => {
         {/* Sidebar (same styling as UserDashboard) */}
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
           <nav className="flex flex-col gap-4">
-            {sidebarItems.map((label) => (
+            {sidebarItems.map((item) => (
               <button
-                key={label}
-                onClick={handleItemClick}
-                className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
+                key={item.label}
+                onClick={() => setActiveSection(item.component)}
+                className={`flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition
+                  ${activeSection === item.component ? "bg-blue-50 text-blue-700 font-bold" : ""}`}
               >
-                {label}
+                {item.label}
               </button>
             ))}
           </nav>
@@ -103,16 +117,10 @@ const AdminDashboard = () => {
 
         {/* Main Content (same welcome banner UI as UserDashboard) */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-              Welcome, {userName}!
-            </h2>
-            <p className="text-gray-700 text-lg">
-              Here’s a quick overview of your admin control panel.
-            </p>
-          </section>
-
-          {/* Main content area intentionally left empty for now */}
+          {/* Dynamic section rendering based on active sidebar item */}
+          <div className="bg-white rounded-xl p-6 md:p-10 shadow">
+            {sectionComponents[activeSection]}
+          </div>
         </main>
       </div>
     </div>
