@@ -1,9 +1,13 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-/* apply loan component for users to apply for loans */
+
+/* Apply loan component for users to apply for loans */
 const ApplyLoan = () => {
   const [products, setProducts] = useState([]);
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState({});
+  const [termLimit, setTermLimit] = useState(null);
+
   const [loanDetails, setLoanDetails] = useState({
     productId: "",
     amount: "",
@@ -33,11 +37,81 @@ const ApplyLoan = () => {
   }, []);
 
   const handleChange = (e) => {
-    setLoanDetails({ ...loanDetails, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setLoanDetails({ ...loanDetails, [name]: value });
+
+    // If user selects a product, set term limit from backend data
+    if (name === "productId") {
+      const selectedProduct = products.find(
+        (p) => p.id === parseInt(value)
+      );
+      if (selectedProduct) {
+        setTermLimit(selectedProduct.tenureMonths);
+      } else {
+        setTermLimit(null);
+      }
+    }
+
+    // Real-time validation for Aadhaar, PAN, and Phone Number
+    let fieldError = "";
+
+    if (name === "aadhaarNumber" && !/^\d{12}$/.test(value)) {
+      fieldError = "Aadhaar must be exactly 12 digits.";
+    }
+
+    if (name === "panNumber" && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) {
+      fieldError =
+        "PAN must be 10 characters: 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F).";
+    }
+
+    if (name === "phoneNumber" && !/^\d{10}$/.test(value)) {
+      fieldError = "Phone number must be exactly 10 digits.";
+    }
+
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: fieldError,
+    }));
+  };
+
+  const validate = () => {
+    const newErrors = {};
+
+    // Aadhaar validation
+    if (!/^\d{12}$/.test(loanDetails.aadhaarNumber)) {
+      newErrors.aadhaarNumber = "Aadhaar must be exactly 12 digits.";
+    }
+
+    // PAN validation
+    if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(loanDetails.panNumber)) {
+      newErrors.panNumber =
+        "PAN must be 10 characters: 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F).";
+    }
+
+    // Monthly income validation
+    if (!loanDetails.monthlyIncome || Number(loanDetails.monthlyIncome) <= 0) {
+      newErrors.monthlyIncome = "Monthly income must be greater than 0.";
+    }
+
+    // Term months validation based on backend term limit
+    if (!loanDetails.termMonths || Number(loanDetails.termMonths) <= 0) {
+      newErrors.termMonths = "Term must be greater than 0.";
+    } else if (termLimit && Number(loanDetails.termMonths) > termLimit) {
+      newErrors.termMonths = `Term cannot exceed ${termLimit} months for this loan product.`;
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!validate()) {
+      setMessage("");
+      return;
+    }
+
     const token = localStorage.getItem("token");
 
     axios
@@ -59,6 +133,8 @@ const ApplyLoan = () => {
           panNumber: "",
           monthlyIncome: "",
         });
+        setErrors({});
+        setTermLimit(null);
       })
       .catch((err) => {
         console.error(err);
@@ -67,14 +143,14 @@ const ApplyLoan = () => {
   };
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-white p-8 rounded-xl shadow-md max-w-3xl mx-auto mt-10 transition-all duration-300 ease-in-out transform hover:shadow-2xl hover:-translate-y-2 hover:scale-[1.01]">
+    <div className="bg-gradient-to-br from-blue-50 to-white p-8 rounded-xl shadow-md max-w-3xl mx-auto mt-10">
       <h2 className="text-3xl font-bold mb-6 text-blue-900 text-center">
-          Apply for a Loan
+        Apply for a Loan
       </h2>
 
       {message && (
         <div
-          className={`mb-6 px-4 py-3 rounded-lg text-center font-medium transition duration-300 ${
+          className={`mb-6 px-4 py-3 rounded-lg text-center font-medium ${
             message.includes("success")
               ? "bg-green-100 text-green-700 border border-green-300"
               : "bg-red-100 text-red-700 border border-red-300"
@@ -85,6 +161,7 @@ const ApplyLoan = () => {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Loan Product */}
         <div>
           <label className="block text-gray-700 mb-1 font-semibold">
             Loan Product:
@@ -94,17 +171,18 @@ const ApplyLoan = () => {
             value={loanDetails.productId}
             onChange={handleChange}
             required
-            className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">-- Select Product --</option>
             {products.map((product) => (
               <option key={product.id} value={product.id}>
-                {product.name} ({product.interestRate}%)
+                {product.name} ({product.interestRate}%) - Max {product.tenureMonths} months
               </option>
             ))}
           </select>
         </div>
 
+        {/* Amount & Term */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-gray-700 mb-1 font-semibold">
@@ -117,7 +195,7 @@ const ApplyLoan = () => {
               onChange={handleChange}
               required
               min="1000"
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -132,11 +210,19 @@ const ApplyLoan = () => {
               onChange={handleChange}
               required
               min="1"
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              max={termLimit || undefined}
+              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            {errors.termMonths && (
+              <div className="text-red-600 text-xs mt-1">{errors.termMonths}</div>
+            )}
+            {termLimit && (
+              <p className="text-xs text-gray-500">Max allowed term: {termLimit} months</p>
+            )}
           </div>
         </div>
 
+        {/* Purpose */}
         <div>
           <label className="block text-gray-700 mb-1 font-semibold">
             Purpose:
@@ -147,10 +233,11 @@ const ApplyLoan = () => {
             onChange={handleChange}
             required
             rows="3"
-            className="w-full border border-gray-300 rounded-md px-4 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            className="w-full border border-gray-300 rounded-md px-4 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
           ></textarea>
         </div>
 
+        {/* Applicant Name & Phone */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-gray-700 mb-1 font-semibold">
@@ -162,7 +249,7 @@ const ApplyLoan = () => {
               value={loanDetails.applicantName}
               onChange={handleChange}
               required
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -176,11 +263,15 @@ const ApplyLoan = () => {
               value={loanDetails.phoneNumber}
               onChange={handleChange}
               required
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            {errors.phoneNumber && (
+              <div className="text-red-600 text-xs mt-1">{errors.phoneNumber}</div>
+            )}
           </div>
         </div>
 
+        {/* Aadhaar & PAN */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-gray-700 mb-1 font-semibold">
@@ -192,8 +283,11 @@ const ApplyLoan = () => {
               value={loanDetails.aadhaarNumber}
               onChange={handleChange}
               required
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            {errors.aadhaarNumber && (
+              <div className="text-red-600 text-xs mt-1">{errors.aadhaarNumber}</div>
+            )}
           </div>
 
           <div>
@@ -206,11 +300,15 @@ const ApplyLoan = () => {
               value={loanDetails.panNumber}
               onChange={handleChange}
               required
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+            {errors.panNumber && (
+              <div className="text-red-600 text-xs mt-1">{errors.panNumber}</div>
+            )}
           </div>
         </div>
 
+        {/* Monthly Income */}
         <div>
           <label className="block text-gray-700 mb-1 font-semibold">
             Monthly Income:
@@ -221,16 +319,21 @@ const ApplyLoan = () => {
             value={loanDetails.monthlyIncome}
             onChange={handleChange}
             required
-            className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+            min="1"
+            className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
+          {errors.monthlyIncome && (
+            <div className="text-red-600 text-xs mt-1">{errors.monthlyIncome}</div>
+          )}
         </div>
 
+        {/* Submit */}
         <div className="text-center">
           <button
             type="submit"
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-lg shadow-md hover:shadow-xl transition duration-300"
           >
-            Submit Application 
+            Submit Application
           </button>
         </div>
       </form>
