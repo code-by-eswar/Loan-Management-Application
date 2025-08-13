@@ -20,6 +20,7 @@ import com.Project.lms_backend.repository.UserRepository;
  
 @Service
 public class LoanService {
+   
  
     @Autowired
     private LoanRepository loanRepository;
@@ -82,7 +83,8 @@ public class LoanService {
         loan.setOfficerReviewed(false);
         loan.setOfficerRemark(null);
  
-        loanRepository.save(loan);
+        loan = loanRepository.save(loan); // assign saved loan with ID
+        
     }
 
       // ✅ 3. Officer: Get all loans
@@ -104,6 +106,8 @@ public class LoanService {
         loan.setStatus(LoanStatus.REVIEWED); // <-- Ensure status is updated
 
         loanRepository.save(loan);
+
+       
     }
 
    
@@ -117,13 +121,15 @@ public class LoanService {
     public boolean approveLoan(Long loanId) {
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new RuntimeException("Loan not found"));
- 
+
         if (!loan.isOfficerReviewed()) {
             return false;
         }
- 
+
         loan.setStatus(LoanStatus.APPROVED);
         loanRepository.save(loan);
+
+       
         return true;
     }
  
@@ -131,13 +137,16 @@ public class LoanService {
     public boolean rejectLoan(Long loanId) {
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new RuntimeException("Loan not found"));
- 
+
         if (!loan.isOfficerReviewed()) {
             return false;
         }
- 
+
         loan.setStatus(LoanStatus.REJECTED);
         loanRepository.save(loan);
+
+      
+
         return true;
     }
 }
