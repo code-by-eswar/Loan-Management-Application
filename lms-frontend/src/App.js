@@ -3,6 +3,12 @@ import Login from "./components/Auth/Login";
 import CustomerSupportForm from "./pages/CustomerSupportForm";
 import "./App.css";
 import AdminDashboard from "./components/Admin/AdminDashboard";
+
+
+import ManageUsers from "./components/Admin/ManageUsers";
+import ManageLoans from "./components/Admin/ManageLoans";
+import LoanStatus from "./components/Admin/LoanStatus";
+
 import Otp from "./components/Auth/Otp";
 import Signup from "./components/Auth/SignUp";
 import LoanOfficerDashboard from "./components/Officer/LoanOfficerDashboard";
@@ -50,6 +56,51 @@ function App() {
               </PrivateRoute>
             }
           />
+
+
+          {/* Admin Sidebar Routes */}
+          <Route
+            path="/admin/users"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <ManageUsers />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/loans"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <LoanStatus/>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/documents"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <div>Document Verification Page</div>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/manage-loans"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <ManageLoans />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/admin/transactions"
+            element={
+              <PrivateRoute allowedRoles={["ADMIN"]}>
+                <div>Transaction Logs Page</div>
+              </PrivateRoute>
+            }
+          />
+
+
           <Route
             path="/profile"
             element={

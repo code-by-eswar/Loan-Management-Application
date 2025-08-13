@@ -1,9 +1,11 @@
 package com.Project.lms_backend.Security.filter;
 
 import java.io.IOException;
+import java.util.Collections;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -12,6 +14,7 @@ import com.Project.lms_backend.Security.util.JwtUtil;
 import com.Project.lms_backend.model.User;
 import com.Project.lms_backend.repository.UserRepository;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -40,17 +43,21 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
             try {
                 String email = jwtUtil.extractEmail(token);
+                Claims claims = jwtUtil.extractClaims(token);
+                String role = claims.get("role", String.class); // ✅ Extract role from JWT
 
                 if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     User user = userRepository.findByEmail(email).orElse(null);
 
                     if (user != null && jwtUtil.isTokenValid(token, user)) {
+                        // ✅ Set role as authority (Spring expects ROLE_BORROWER etc.)
+                        SimpleGrantedAuthority authority = new SimpleGrantedAuthority(role);
+
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(
-                                        user, null,
-                                        user instanceof org.springframework.security.core.userdetails.UserDetails
-                                            ? ((org.springframework.security.core.userdetails.UserDetails) user).getAuthorities()
-                                            : java.util.Collections.emptyList()
+                                        user,
+                                        null,
+                                        Collections.singletonList(authority)
                                 );
 
                         SecurityContextHolder.getContext().setAuthentication(authentication);

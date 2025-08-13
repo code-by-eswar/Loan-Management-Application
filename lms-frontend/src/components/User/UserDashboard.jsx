@@ -1,18 +1,20 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LoanStatus from "./LoanStatus"; // ✅ Make sure this exists
+import ApplyLoan from "./ApplyLoan";
+
 
 const navLinks = [
   { label: "Dashboard" },
   { label: "Apply Loan" },
-  { label: "Upload Documents" },
   { label: "Loan Status" },
+  { label: "View Loans" },
   { label: "EMI Schedule" },
   { label: "Penalties" },
   { label: "Download Summary" },
 ];
 
 const UserDashboard = () => {
-  // Get userName from localStorage, fallback to 'User'
   const navigate = useNavigate();
   let userName = localStorage.getItem("userName") || "User";
   if (userName.length > 0) {
@@ -21,8 +23,8 @@ const UserDashboard = () => {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [selectedTab, setSelectedTab] = useState("Dashboard");
 
-  // Close dropdown on outside click
   React.useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -39,6 +41,35 @@ const UserDashboard = () => {
     localStorage.clear();
     navigate("/login");
   };
+
+
+  const renderContent = () => {
+    switch (selectedTab) {
+      case "Dashboard":
+        return (
+          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
+            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+              Welcome, {userName}!
+            </h2>
+            <p className="text-gray-700 text-lg">
+              Here's a quick overview of your loan management dashboard.
+            </p>
+          </section>
+        );
+      case "Apply Loan":
+        return <ApplyLoan />;
+      case "Loan Status":
+        return <LoanStatus />;
+      
+      default:
+        return (
+          <div className="text-gray-600 mt-4">
+            This section is under construction.
+          </div>
+        );
+    }
+  };
+
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -90,8 +121,12 @@ const UserDashboard = () => {
             {navLinks.map((link) => (
               <button
                 key={link.label}
-                className="flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition"
-                disabled
+                onClick={() => setSelectedTab(link.label)}
+                className={`flex items-center px-4 py-2 rounded-lg font-medium transition ${
+                  selectedTab === link.label
+                    ? "bg-blue-100 text-blue-800"
+                    : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+                }`}
               >
                 {link.label}
               </button>
@@ -101,17 +136,14 @@ const UserDashboard = () => {
 
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+
           {/* Welcome Banner */}
-          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-              Welcome, {userName}!
-            </h2>
-            <p className="text-gray-700 text-lg">
-              Here's a quick overview of your loan management dashboard.
-            </p>
-          </section>
+       
 
           {/* Main content area intentionally left empty for now */}
+
+          {renderContent()}
+
         </main>
       </div>
     </div>
