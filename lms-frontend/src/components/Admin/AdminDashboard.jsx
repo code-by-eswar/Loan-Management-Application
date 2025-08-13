@@ -43,21 +43,22 @@ const AdminDashboard = () => {
   }, []);
 
   const sidebarItems = [
-    { label: "Dashboard", component: "Dashboard" },
-    { label: "User Management", component: "ManageUsers" },
-    { label: "Loan Applications", component: "LoanStatus" },
-    { label: "Manage Loans", component: "ManageLoans" }
-    // Add more items as needed
+  { label: "Dashboard", component: "Dashboard" },
+  { label: "User Management", component: "ManageUsers" },
+  { label: "Loan Applications", component: "LoanStatus" },
+  { label: "Manage Loans", component: "ManageLoans" },
+  { label: "Audit Logs", component: "AuditLogs" }
+  // Add more items as needed
   ];
 
   const [activeSection, setActiveSection] = useState("Dashboard");
 
   const sectionComponents = {
-    "Dashboard": <Dashboard />,
-    "ManageUsers": <ManageUsers />,
-    "LoanStatus": <LoanStatus />,
-    "ManageLoans": <ManageLoans />
-    // Add more mappings as needed
+  "Dashboard": <Dashboard />,
+  "ManageUsers": <ManageUsers />,
+  "LoanStatus": <LoanStatus />,
+  "ManageLoans": <ManageLoans />,
+  // Add more mappings as needed
   };
 
   return (

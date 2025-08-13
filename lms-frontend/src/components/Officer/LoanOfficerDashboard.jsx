@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TotalLoanApplications from "./TotalLoanApplications";
-import PendingApprovals from "./PendingApprovals";
+import PendingReviews from "./PendingReviews";
 import VerifiedApplications from "./VerifiedApplications";
+import Analytics from "./Analytics";
 
 // Sidebar items (officer-centric)
 const sidebarItems = [
   { label: "Dashboard" },
   { label: "Total Loan Applications" },
-  { label: "Pending Approvals" },
+  { label: "Pending Reviews" },
   { label: "Verified Applications" },
-  { label: "Rejected Applications" },
 ];
 
 const LoanOfficerDashboard = () => {
@@ -49,6 +49,10 @@ const LoanOfficerDashboard = () => {
 
   const handleItemClick = (route) => {
     setSelectedSidebar(route);
+    if (route === "Analytics") {
+      // Dispatch custom event to refresh analytics
+      window.dispatchEvent(new Event("officer-analytics-refresh"));
+    }
   };
 
   return (
@@ -113,23 +117,26 @@ const LoanOfficerDashboard = () => {
         {/* Main Content (same welcome banner style) */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           {selectedSidebar === "Dashboard" && (
-            <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow animate-fade-in">
-              <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-                Welcome, {userName}!
-              </h2>
-              <p className="text-gray-700 text-lg">
-                Here’s a quick overview of your officer dashboard.
-              </p>
-            </section>
+            <>
+              <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow animate-fade-in">
+                <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+                  Welcome, {userName}!
+                </h2>
+                <p className="text-gray-700 text-lg">
+                  Here’s a quick overview of your officer dashboard.
+                </p>
+              </section>
+              <Analytics />
+            </>
           )}
           {selectedSidebar === "Total Loan Applications" ? (
             <>
-              
               <TotalLoanApplications />
             </>
           ) : null}
-          {selectedSidebar === "Pending Approvals" && <PendingApprovals />}
+          {selectedSidebar === "Pending Reviews" && <PendingReviews />}
           {selectedSidebar === "Verified Applications" && <VerifiedApplications />}
+          {/* Analytics is now part of Dashboard, not a separate sidebar item */}
         </main>
       </div>
     </div>

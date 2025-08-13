@@ -40,6 +40,10 @@ public class SecurityConfig {
                 // ✅ Allow both ADMIN and BORROWER to view loan products
                 .requestMatchers(HttpMethod.GET, "/api/admin/loan-products/all").hasAnyRole("ADMIN", "BORROWER")
 
+
+                // ✅ Admin-only for audit logs
+                .requestMatchers("/api/admin/audit-logs/**").hasRole("ADMIN")
+
                 // ✅ Admin-only for other loan-product management (create, update, delete)
                 .requestMatchers("/api/admin/loan-products/**").hasRole("ADMIN")
 

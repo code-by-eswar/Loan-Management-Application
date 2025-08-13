@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const PendingApprovals = () => {
+const PendingReviews = () => {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -9,6 +9,7 @@ const PendingApprovals = () => {
   const [remark, setRemark] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+  const [toast, setToast] = useState({ show: false, text: "", type: "success" });
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -49,8 +50,8 @@ const PendingApprovals = () => {
         { remark, reviewedBy },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setMessage("Review submitted successfully.");
-      setShowModal(false);
+  setShowModal(false);
+  setToast({ show: true, text: "Review submitted successfully.", type: "success" });
       // Refresh loans
       setLoading(true);
       axios
@@ -65,15 +66,32 @@ const PendingApprovals = () => {
         .catch(() => {})
         .finally(() => setLoading(false));
     } catch (err) {
-      setMessage("Failed to submit review.");
+  setToast({ show: true, text: "Failed to submit review.", type: "error" });
     } finally {
       setSubmitting(false);
     }
   };
 
+  // Hide toast after 3 seconds
+  useEffect(() => {
+    if (toast.show) {
+      const timer = setTimeout(() => setToast({ ...toast, show: false }), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [toast]);
+
   return (
-    <section>
-      <h3 className="text-xl font-semibold mb-4">Pending Approvals</h3>
+    <section className="relative">
+  <h3 className="text-xl font-semibold mb-4">Pending Reviews</h3>
+      {/* Notification Toast */}
+      {toast.show && (
+        <div className={`fixed top-6 left-1/2 transform -translate-x-1/2 z-50 px-6 py-3 rounded shadow-lg font-semibold text-center transition-all
+          ${toast.type === "success" ? "bg-green-600 text-white" : "bg-red-600 text-white"}`}
+        >
+          {toast.text}
+        </div>
+      )}
+
       {loading ? (
         <div className="text-gray-500">Loading...</div>
       ) : loans.length === 0 ? (
@@ -87,6 +105,7 @@ const PendingApprovals = () => {
                 <th className="px-4 py-2 text-center font-bold text-blue-700">Applicant</th>
                 <th className="px-4 py-2 text-center font-bold text-blue-700">Amount</th>
                 <th className="px-4 py-2 text-center font-bold text-blue-700">Term (months)</th>
+                <th className="px-4 py-2 text-center font-bold text-blue-700">Purpose</th>
                 <th className="px-4 py-2 text-center font-bold text-blue-700">Aadhaar Number</th>
                 <th className="px-4 py-2 text-center font-bold text-blue-700">PAN Number</th>
                 <th className="px-4 py-2 text-center font-bold text-blue-700">Monthly Income</th>
@@ -100,6 +119,7 @@ const PendingApprovals = () => {
                   <td className="px-4 py-2 text-center">{loan.applicantName || loan.user?.name || "N/A"}</td>
                   <td className="px-4 py-2 text-center">{loan.amount}</td>
                   <td className="px-4 py-2 text-center">{loan.termMonths}</td>
+                  <td className="px-4 py-2 text-center">{loan.purpose || "N/A"}</td>
                   <td className="px-4 py-2 text-center">{loan.aadhaarNumber || "N/A"}</td>
                   <td className="px-4 py-2 text-center">{loan.panNumber || "N/A"}</td>
                   <td className="px-4 py-2 text-center">{loan.monthlyIncome || "N/A"}</td>
@@ -153,4 +173,4 @@ const PendingApprovals = () => {
   );
 };
 
-export default PendingApprovals;
+export default PendingReviews;
