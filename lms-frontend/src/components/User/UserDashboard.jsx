@@ -1,14 +1,13 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import LoanStatus from "./LoanStatus"; // ✅ Make sure this exists
-import ApplyLoan from "./ApplyLoan";
-
+import LoanStatus from "./LoanStatus";
+import ApplyLoan from "./ApplyLoan"; // ✅ NEW: Import ApplyLoan
+import EMISchedule from "../EMI/EMISchedule";
 
 const navLinks = [
   { label: "Dashboard" },
   { label: "Apply Loan" },
   { label: "Loan Status" },
-  { label: "View Loans" },
   { label: "EMI Schedule" },
   { label: "Penalties" },
   { label: "Download Summary" },
@@ -42,7 +41,6 @@ const UserDashboard = () => {
     navigate("/login");
   };
 
-
   const renderContent = () => {
     switch (selectedTab) {
       case "Dashboard":
@@ -57,10 +55,11 @@ const UserDashboard = () => {
           </section>
         );
       case "Apply Loan":
-        return <ApplyLoan />;
+        return <ApplyLoan />; // ✅ NEW: Load ApplyLoan tab
       case "Loan Status":
         return <LoanStatus />;
-      
+      case "EMI Schedule":
+        return <EMISchedule />;
       default:
         return (
           <div className="text-gray-600 mt-4">
@@ -69,7 +68,6 @@ const UserDashboard = () => {
         );
     }
   };
-
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
@@ -136,14 +134,7 @@ const UserDashboard = () => {
 
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-
-          {/* Welcome Banner */}
-       
-
-          {/* Main content area intentionally left empty for now */}
-
           {renderContent()}
-
         </main>
       </div>
     </div>

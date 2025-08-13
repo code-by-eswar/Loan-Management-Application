@@ -23,12 +23,15 @@ public class LoanService {
  
     @Autowired
     private LoanRepository loanRepository;
- 
+
     @Autowired
     private UserRepository userRepository;
- 
+
     @Autowired
     private LoanProductRepository loanProductRepository;
+
+    @Autowired
+    private com.Project.lms_backend.repository.EmiRepository emiRepository;
 
     // ✅ 1. View all loans for logged-in user
     public List<LoanResponseDTO> getLoansByUserEmail(String email) {
@@ -106,6 +109,22 @@ public class LoanService {
         loanRepository.save(loan);
     }
 
+    /**
+     * Calculates the monthly EMI amount using the standard formula:
+     * EMI = [P x R x (1+R)^N] / [(1+R)^N-1]
+     * P = principal, R = monthly interest rate, N = number of months
+     */
+    public java.math.BigDecimal calculateEmiAmount(double principal, double annualInterestRate, int tenureMonths) {
+        double monthlyRate = annualInterestRate / 12.0 / 100.0;
+        if (monthlyRate == 0) {
+            // No interest case
+            return java.math.BigDecimal.valueOf(principal / tenureMonths).setScale(2, java.math.RoundingMode.HALF_UP);
+        }
+        double emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
+                (Math.pow(1 + monthlyRate, tenureMonths) - 1);
+        return java.math.BigDecimal.valueOf(emi).setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
    
 
     // ✅ 5. Admin: Get all loans with user info
@@ -117,13 +136,29 @@ public class LoanService {
     public boolean approveLoan(Long loanId) {
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new RuntimeException("Loan not found"));
- 
+
         if (!loan.isOfficerReviewed()) {
             return false;
         }
- 
+
         loan.setStatus(LoanStatus.APPROVED);
         loanRepository.save(loan);
+
+        // Generate EMI records for the approved loan
+        int tenure = loan.getTermMonths();
+        java.math.BigDecimal emiAmount = calculateEmiAmount(loan.getAmount(), loan.getInterestRate(), tenure);
+        java.time.LocalDate startDate = java.time.LocalDate.now();
+
+        for (int i = 0; i < tenure; i++) {
+            com.Project.lms_backend.model.Emi emi = com.Project.lms_backend.model.Emi.builder()
+                .loan(loan)
+                .amount(emiAmount)
+                .dueDate(startDate.plusMonths(i))
+                .status(com.Project.lms_backend.model.Emi.Status.DUE)
+                .build();
+            emiRepository.save(emi);
+        }
+
         return true;
     }
  
