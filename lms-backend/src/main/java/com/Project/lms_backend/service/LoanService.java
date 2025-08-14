@@ -20,7 +20,12 @@ import com.Project.lms_backend.repository.UserRepository;
  
 @Service
 public class LoanService {
+<<<<<<< HEAD
+    @Autowired
+    private com.Project.lms_backend.service.AuditLogService auditLogService;
+=======
    
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
  
     @Autowired
     private LoanRepository loanRepository;
@@ -92,7 +97,16 @@ public class LoanService {
         loan.setOfficerRemark(null);
  
         loan = loanRepository.save(loan); // assign saved loan with ID
+<<<<<<< HEAD
+        auditLogService.logAction(
+            com.Project.lms_backend.model.AuditLog.Action.APPLIED,
+            user,
+            loan,
+            "Loan applied by user. Purpose: " + request.getPurpose()
+        );
+=======
         
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
     }
 
       // ✅ 3. Officer: Get all loans
@@ -115,6 +129,15 @@ public class LoanService {
 
         loanRepository.save(loan);
 
+<<<<<<< HEAD
+        // Insert audit log entry
+        auditLogService.logAction(
+            com.Project.lms_backend.model.AuditLog.Action.REVIEWED,
+            officer,
+            loan,
+            "Loan reviewed by officer. Remark: " + remark
+        );
+=======
        
     }
 
@@ -132,6 +155,7 @@ public class LoanService {
         double emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
                 (Math.pow(1 + monthlyRate, tenureMonths) - 1);
         return java.math.BigDecimal.valueOf(emi).setScale(2, java.math.RoundingMode.HALF_UP);
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
     }
 
    
@@ -142,7 +166,7 @@ public class LoanService {
     }
  
     // ✅ 6. Admin: Approve loan
-    public boolean approveLoan(Long loanId) {
+    public boolean approveLoan(Long loanId, String adminEmail) {
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new RuntimeException("Loan not found"));
 
@@ -153,11 +177,24 @@ public class LoanService {
         loan.setStatus(LoanStatus.APPROVED);
         loanRepository.save(loan);
 
+<<<<<<< HEAD
+        // Log audit entry for approval
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new RuntimeException("Admin not found"));
+        auditLogService.logAction(
+            com.Project.lms_backend.model.AuditLog.Action.APPROVED,
+            admin,
+            loan,
+            "Loan approved by admin."
+        );
+
+=======
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
         return true;
     }
  
     // ✅ 7. Admin: Reject loan
-    public boolean rejectLoan(Long loanId) {
+    public boolean rejectLoan(Long loanId, String adminEmail) {
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new RuntimeException("Loan not found"));
 
@@ -168,7 +205,19 @@ public class LoanService {
         loan.setStatus(LoanStatus.REJECTED);
         loanRepository.save(loan);
 
+<<<<<<< HEAD
+        // Log audit entry for rejection
+        User admin = userRepository.findByEmail(adminEmail)
+                .orElseThrow(() -> new RuntimeException("Admin not found"));
+        auditLogService.logAction(
+            com.Project.lms_backend.model.AuditLog.Action.REJECTED,
+            admin,
+            loan,
+            "Loan rejected by admin."
+        );
+=======
       
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
 
         return true;
     }

@@ -109,6 +109,14 @@ const AdminDashboard = () => {
   const counts = { total, approved, rejected, pending, reviewed };
 
   const sidebarItems = [
+<<<<<<< HEAD
+  { label: "Dashboard", component: "Dashboard" },
+  { label: "User Management", component: "ManageUsers" },
+  { label: "Loan Applications", component: "LoanStatus" },
+  { label: "Manage Loans", component: "ManageLoans" },
+  { label: "Audit Logs", component: "AuditLogs" }
+  // Add more items as needed
+=======
     { label: "Dashboard", component: "Dashboard" },
     { label: "User Management", component: "ManageUsers" },
     { label: "Loan Applications", component: "LoanStatus" },
@@ -116,17 +124,26 @@ const AdminDashboard = () => {
     { label: "Support Requests", component: "AdminSupportRequests" },
     { label: "Audit Logs", component: "AuditLogs" }
     // Add more items as needed
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
   ];
 
   const [activeSection, setActiveSection] = useState("Dashboard");
 
   const sectionComponents = {
+<<<<<<< HEAD
+  "Dashboard": <Dashboard />,
+  "ManageUsers": <ManageUsers />,
+  "LoanStatus": <LoanStatus />,
+  "ManageLoans": <ManageLoans />,
+  // Add more mappings as needed
+=======
     "Dashboard": <Dashboard counts={counts} />,
     "ManageUsers": <ManageUsers />,
     "LoanStatus": <LoanStatus />,
     "ManageLoans": <ManageLoans />,
     "AdminSupportRequests": <AdminSupportRequests />,
     "AuditLogs": <AuditLogs />
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
   };
 
   return (

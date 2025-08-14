@@ -72,17 +72,42 @@ const Signup = () => {
     setIsLoading(true);
     try {
       const res = await axios.post("http://localhost:8080/api/auth/signup", form);
-      flashMessage(res.data?.message || "Signup successful", 2000);
-      localStorage.setItem("userName", form.name);
-      setTimeout(() => navigate("/login"), 1000);
+
+      // Officer email constraint error handling
+      if (
+        typeof res.data === "string" &&
+        (
+          res.data.toLowerCase().includes("admin already exists") ||
+          res.data.toLowerCase().includes("only one admin") ||
+          res.data.toLowerCase().includes("email is already registered") ||
+          res.data.toLowerCase().includes("email already exists") ||
+          res.data.toLowerCase().includes("not authorized to register as a loan officer")
+        )
+      ) {
+        flashMessage("Signup failed: " + res.data, 5000);
+        // Do NOT navigate to login
+      } else if (
+        typeof res.data === "string" &&
+        res.data.toLowerCase().includes("success")
+      ) {
+        flashMessage(res.data || "Signup successful", 2000);
+        localStorage.setItem("userName", form.name);
+        setTimeout(() => navigate("/login"), 1000);
+      } else {
+        flashMessage("Signup failed: " + res.data, 5000);
+        // Do NOT navigate to login
+      }
     } catch (err) {
-      flashMessage(err.response?.data || "Signup failed", 5000);
+      const errorMsg = err.response?.data || "Signup failed";
+      flashMessage("Signup failed: " + errorMsg, 5000);
+      // Do NOT navigate to login
     } finally {
       setIsLoading(false);
     }
   };
 
-  const success = message && !/fail|error/i.test(message);
+  // Only show green for actual success
+  const success = message && message.toLowerCase().includes("success");
 
   return (
     <div className="min-h-screen background-image">
@@ -196,7 +221,7 @@ const Signup = () => {
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 placeholder="Enter your name"
                 required
               />
@@ -210,7 +235,7 @@ const Signup = () => {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 placeholder="Enter your email"
                 required
               />
@@ -225,7 +250,7 @@ const Signup = () => {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                className="w-full px-4 py-3 rounded-2xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 placeholder="Enter your password"
                 required
               />

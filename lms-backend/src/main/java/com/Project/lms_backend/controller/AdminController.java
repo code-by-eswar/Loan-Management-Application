@@ -24,8 +24,9 @@ public class AdminController {
 
     // ✅ 2. Approve a loan (only after Officer review)
     @PutMapping("/approve/{loanId}")
-    public ResponseEntity<String> approveLoan(@PathVariable Long loanId) {
-        boolean approved = loanService.approveLoan(loanId);
+    public ResponseEntity<String> approveLoan(@PathVariable Long loanId, java.security.Principal principal) {
+        String adminEmail = principal.getName();
+        boolean approved = loanService.approveLoan(loanId, adminEmail);
         if (approved) {
             return ResponseEntity.ok("Loan approved successfully.");
         } else {
@@ -35,8 +36,9 @@ public class AdminController {
 
     // ✅ 3. Reject a loan (only after Officer review)
     @PutMapping("/reject/{loanId}")
-    public ResponseEntity<String> rejectLoan(@PathVariable Long loanId) {
-        boolean rejected = loanService.rejectLoan(loanId);
+    public ResponseEntity<String> rejectLoan(@PathVariable Long loanId, java.security.Principal principal) {
+        String adminEmail = principal.getName();
+        boolean rejected = loanService.rejectLoan(loanId, adminEmail);
         if (rejected) {
             return ResponseEntity.ok("Loan rejected successfully.");
         } else {
