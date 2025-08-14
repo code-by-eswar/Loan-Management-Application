@@ -1,6 +1,7 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanStatus from "./LoanStatus";
+
 import ApplyLoan from "./ApplyLoan"; // ✅ NEW: Import ApplyLoan
 import EMISchedule from "../EMI/EMISchedule";
 
@@ -11,6 +12,31 @@ const navLinks = [
   { label: "EMI Schedule" },
   { label: "Penalties" },
   { label: "Download Summary" },
+
+import ApplyLoan from "./ApplyLoan";
+import axios from "axios";
+import {
+  HomeIcon,
+  PlusCircleIcon,
+  ClipboardListIcon,
+  CalendarIcon,
+  DownloadIcon,
+} from "@heroicons/react/outline";
+
+const STATUS_COLORS = {
+  PENDING: "#fbbf24",
+  REVIEWED: "#3b82f6",
+  APPROVED: "#22c55e",
+  REJECTED: "#ef4444",
+};
+
+const navLinks = [
+  { label: "Dashboard", icon: <HomeIcon className="w-5 h-5" /> },
+  { label: "Apply Loan", icon: <PlusCircleIcon className="w-5 h-5" /> },
+  { label: "Loan Status", icon: <ClipboardListIcon className="w-5 h-5" /> },
+  { label: "EMI Schedule", icon: <CalendarIcon className="w-5 h-5" /> },
+  { label: "Download Summary", icon: <DownloadIcon className="w-5 h-5" /> },
+
 ];
 
 const UserDashboard = () => {
@@ -24,7 +50,10 @@ const UserDashboard = () => {
   const dropdownRef = useRef(null);
   const [selectedTab, setSelectedTab] = useState("Dashboard");
 
-  React.useEffect(() => {
+  const [loans, setLoans] = useState([]);
+  const [loadingLoans, setLoadingLoans] = useState(true);
+
+  useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setDropdownOpen(false);
@@ -36,30 +65,84 @@ const UserDashboard = () => {
     };
   }, []);
 
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/login");
-  };
+  useEffect(() => {
+    const fetchLoans = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const response = await axios.get(
+          "http://localhost:8080/api/user/loans",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        setLoans(response.data);
+      } catch (error) {
+        console.error("Error fetching loans:", error);
+      } finally {
+        setLoadingLoans(false);
+      }
+    };
+    fetchLoans();
+  }, []);
+
+
+  const statusCounts = ["PENDING", "REVIEWED", "APPROVED", "REJECTED"].map(
+    (status) => ({
+      name: status,
+      count: loans.filter((loan) => loan.status === status).length,
+      color: STATUS_COLORS[status],
+    })
+  );
+
 
   const renderContent = () => {
     switch (selectedTab) {
       case "Dashboard":
         return (
-          <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
-            <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
-              Welcome, {userName}!
-            </h2>
-            <p className="text-gray-700 text-lg">
-              Here's a quick overview of your loan management dashboard.
-            </p>
-          </section>
+          <>
+            <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow">
+              <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-2">
+                Welcome, {userName}!
+              </h2>
+              <p className="text-gray-700 text-lg">
+                Here's a quick overview of your loan management dashboard.
+              </p>
+            </section>
+
+            {/* Summary cards */}
+            <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+              {loadingLoans ? (
+                <p className="text-gray-600 col-span-full">
+                  Loading loan data...
+                </p>
+              ) : (
+                statusCounts.map(({ name, count, color }) => (
+                  <div
+                    key={name}
+                    className="bg-white rounded-lg shadow p-6 flex flex-col items-center"
+                  >
+                    <span className="text-4xl font-extrabold" style={{ color }}>
+                      {count}
+                    </span>
+                    <span className="mt-2 uppercase font-semibold text-gray-600">
+                      {name}
+                    </span>
+                  </div>
+                ))
+              )}
+            </section>
+          </>
         );
       case "Apply Loan":
         return <ApplyLoan />; // ✅ NEW: Load ApplyLoan tab
       case "Loan Status":
+
         return <LoanStatus />;
       case "EMI Schedule":
         return <EMISchedule />;
+
+        return <LoanStatus loans={loans} />;
+
       default:
         return (
           <div className="text-gray-600 mt-4">
@@ -69,10 +152,17 @@ const UserDashboard = () => {
     }
   };
 
+
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate("/login");
+  };
+
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      {/* Top Navbar */}
-      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
+      {/* Navbar */}
+      <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md sticky top-0 z-50">
         <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
           LoanMS
         </span>
@@ -112,27 +202,27 @@ const UserDashboard = () => {
         </div>
       </nav>
 
+      {/* Sidebar + Main Content */}
       <div className="flex flex-1 min-h-0">
-        {/* Sidebar */}
-        <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
-          <nav className="flex flex-col gap-4">
+        <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4 sticky top-16 h-[calc(100vh-4rem)]">
+          <nav className="flex flex-col gap-2">
             {navLinks.map((link) => (
               <button
                 key={link.label}
                 onClick={() => setSelectedTab(link.label)}
-                className={`flex items-center px-4 py-2 rounded-lg font-medium transition ${
+                className={`flex items-center gap-3 px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
                   selectedTab === link.label
-                    ? "bg-blue-100 text-blue-800"
+                    ? "bg-blue-100 text-blue-800 shadow-sm"
                     : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
                 }`}
               >
+                {link.icon}
                 {link.label}
               </button>
             ))}
           </nav>
         </aside>
 
-        {/* Main Content */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           {renderContent()}
         </main>
