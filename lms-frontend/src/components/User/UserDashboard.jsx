@@ -1,6 +1,18 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanStatus from "./LoanStatus";
+
+import ApplyLoan from "./ApplyLoan"; // ✅ NEW: Import ApplyLoan
+import EMISchedule from "../EMI/EMISchedule";
+
+const navLinks = [
+  { label: "Dashboard" },
+  { label: "Apply Loan" },
+  { label: "Loan Status" },
+  { label: "EMI Schedule" },
+  { label: "Penalties" },
+  { label: "Download Summary" },
+
 import ApplyLoan from "./ApplyLoan";
 import axios from "axios";
 import {
@@ -24,6 +36,7 @@ const navLinks = [
   { label: "Loan Status", icon: <ClipboardListIcon className="w-5 h-5" /> },
   { label: "EMI Schedule", icon: <CalendarIcon className="w-5 h-5" /> },
   { label: "Download Summary", icon: <DownloadIcon className="w-5 h-5" /> },
+
 ];
 
 const UserDashboard = () => {
@@ -72,6 +85,7 @@ const UserDashboard = () => {
     fetchLoans();
   }, []);
 
+
   const statusCounts = ["PENDING", "REVIEWED", "APPROVED", "REJECTED"].map(
     (status) => ({
       name: status,
@@ -79,6 +93,7 @@ const UserDashboard = () => {
       color: STATUS_COLORS[status],
     })
   );
+
 
   const renderContent = () => {
     switch (selectedTab) {
@@ -119,9 +134,15 @@ const UserDashboard = () => {
           </>
         );
       case "Apply Loan":
-        return <ApplyLoan />;
+        return <ApplyLoan />; // ✅ NEW: Load ApplyLoan tab
       case "Loan Status":
+
+        return <LoanStatus />;
+      case "EMI Schedule":
+        return <EMISchedule />;
+
         return <LoanStatus loans={loans} />;
+
       default:
         return (
           <div className="text-gray-600 mt-4">
@@ -131,10 +152,12 @@ const UserDashboard = () => {
     }
   };
 
+
   const handleLogout = () => {
     localStorage.clear();
     navigate("/login");
   };
+
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">

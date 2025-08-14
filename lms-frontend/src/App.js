@@ -3,12 +3,9 @@ import Login from "./components/Auth/Login";
 import CustomerSupportForm from "./pages/CustomerSupportForm";
 import "./App.css";
 import AdminDashboard from "./components/Admin/AdminDashboard";
-
-
 import ManageUsers from "./components/Admin/ManageUsers";
 import ManageLoans from "./components/Admin/ManageLoans";
 import LoanStatus from "./components/Admin/LoanStatus";
-
 import Otp from "./components/Auth/Otp";
 import Signup from "./components/Auth/SignUp";
 import LoanOfficerDashboard from "./components/Officer/LoanOfficerDashboard";
@@ -17,6 +14,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import Profile from "./pages/Profile";
 import PrivateRoute from "./components/PrivateRoute"; // ✅ Import private route
+import EMISchedule from "./components/EMI/EMISchedule";
 
 function App() {
   return (
@@ -57,7 +55,6 @@ function App() {
             }
           />
 
-
           {/* Admin Sidebar Routes */}
           <Route
             path="/admin/users"
@@ -71,7 +68,7 @@ function App() {
             path="/admin/loans"
             element={
               <PrivateRoute allowedRoles={["ADMIN"]}>
-                <LoanStatus/>
+                <LoanStatus />
               </PrivateRoute>
             }
           />
@@ -100,12 +97,19 @@ function App() {
             }
           />
 
-
           <Route
             path="/profile"
             element={
               <PrivateRoute allowedRoles={["ADMIN", "OFFICER", "BORROWER"]}>
                 <Profile />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/emi-schedule"
+            element={
+              <PrivateRoute allowedRoles={["BORROWER"]}>
+                <EMISchedule />
               </PrivateRoute>
             }
           />

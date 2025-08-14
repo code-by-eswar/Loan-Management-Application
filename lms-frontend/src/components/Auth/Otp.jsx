@@ -1,6 +1,7 @@
 import axios from "axios";
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { AuthContext } from '../../context/AuthContext';
 
 const Otp = () => {
   const [otp, setOtp] = useState("");
@@ -12,6 +13,7 @@ const Otp = () => {
   const location = useLocation();
 
   const { email, role } = location.state || {};
+  const { login } = useContext(AuthContext);
 
   const handleVerify = async () => {
     if (!otp) {
@@ -29,13 +31,17 @@ const Otp = () => {
         }
       );
 
-      console.log("OTP response:", response.data);
-      localStorage.setItem("token", response.data);
+      // Parse JSON response for token and userId
+      const { token, userId } = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+      localStorage.setItem("token", token);
+      localStorage.setItem("userId", userId);
       localStorage.setItem("userName", email.split("@")[0]);
       localStorage.setItem("role", role);
       if (role === "OFFICER") {
         localStorage.setItem("officerEmail", email); // ✅ Only store for officer
       }
+      // Update AuthContext
+      login(token, role, userId);
       if (response.status === 200) {
         setError("");
         setSuccess("✅ OTP verified successfully! Redirecting...");
