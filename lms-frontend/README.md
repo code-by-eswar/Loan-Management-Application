@@ -1,101 +1,117 @@
-**Project Introduction**
+# 💳 Loan Management System – Frontend
 
-The Loan Management System (LMS) is a web-based application designed to simplify and manage the complete loan lifecycle for various stakeholders including administrators, loan officers, and borrowers. This project focuses on building a user-friendly and responsive frontend using React and Tailwind CSS, providing smooth user interactions, secure authentication, and role-based dashboard access.
+The **Loan Management System (LMS)** is a comprehensive web-based platform built to streamline and manage the complete loan lifecycle for **administrators**, **loan officers**, and **borrowers**.  
 
-**📘 LMS Frontend Setup Guide**
-
-This guide explains how we set up the React frontend for the Loan Management System (LMS) project using Tailwind CSS, axios, and react-router-dom.
+This frontend is developed with **React.js** and styled using **Tailwind CSS**, ensuring a **responsive UI**, **smooth interactions**, **secure authentication**, and **role-based dashboards** for different stakeholders.
 
 ---
 
-**✅ Step-by-Step Setup**
+## 📌 Features
 
-1. **Create a New React App**
+### 🏠 Public Pages
+- **Dynamic EMI Calculator** – Allows guests to estimate total repayment, interest, and monthly EMI.
+- **Customer Support Form** – Captures queries (name, email, mobile, message) and stores them in the backend for follow-up.
 
-   Use create-react-app to initialize the project:
+### 🔐 Authentication
+- **Login & Signup** forms with role selection.
+- **OTP Verification** for enhanced security.
+- Role-based redirection: **Admin**, **Loan Officer**, **Borrower**.
 
-   ```bash
-   npx create-react-app lms-frontend
-   cd lms-frontend
-   ```
+### 👤 User Profile Management
+- View and update **name** and **password**.
 
-2. **Install Tailwind CSS**
+### 📊 Dashboards
+#### **Admin Dashboard**
+- Manage Borrowers: View and search by name or email.
+- Manage Loan Applications: Approve or reject requests.
+- Loan Product Management: Create, update, delete, and view loan products.
+- **Support Requests Panel** – View and resolve user support queries.
+- **Audit Logs** – Track every action taken on loan applications.
+- **Charts & Graphs** – Visual representation of application statuses, user roles, and EMI trends.
 
-   Install Tailwind and its dependencies:
+#### **Loan Officer Dashboard**
+- View total applications, pending, approved, and rejected applications.
+- Review and update loan statuses.
 
-   ```bash
-   npm install -D tailwindcss postcss autoprefixer
-   npx tailwindcss init -p
-   ```
+#### **Borrower Dashboard**
+- Apply for new loans.
+- View loan history and application statuses.
+- **Acknowledgment Letter Download** – Available after loan approval.
+- **EMI Schedule View** – Complete list of EMI payments and due dates.
 
-   Update `tailwind.config.js`:
+---
 
-   ```js
-   content: ["./src/**/*.{js,jsx,ts,tsx}"]
-   ```
 
-   Update `src/index.css`:
+## ⚙️ Tech Stack
 
-   ```css
-   @tailwind base;
-   @tailwind components;
-   @tailwind utilities;
-   ```
+**Frontend:**
+- [React.js](https://reactjs.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [React Router DOM](https://reactrouter.com/)
+- [Axios](https://axios-http.com/)
 
-   Make sure `index.css` is imported in `index.js`.
+**UI Enhancements:**
+- [@headlessui/react](https://headlessui.dev/) – Accessible UI components
+- [@heroicons/react](https://heroicons.com/) – Icons
+- [clsx](https://github.com/lukeed/clsx) – Conditional classNames
+- [date-fns](https://date-fns.org/) – Date formatting
 
-3. **Install Required Packages**
+---
 
-   Install essential dependencies for routing and API calls:
+## 🚀 Setup Guide
 
-   ```bash
-   npm install react-router-dom axios
-   ```
+### 1️⃣ Create React App
+```bash
+npx create-react-app lms-frontend
+cd lms-frontend
+````
 
-   *Additional packages used in the project:*
+---
 
-   * **@headlessui/react** (for dropdowns and modals)
-   * **@heroicons/react** (for icons)
-   * **clsx** (for conditional class management)
-   * **date-fns** (for date formatting)
+### 2️⃣ Install Tailwind CSS
 
-4. **Run the Application**
+```bash
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+```
 
-   After installing the packages, use the following commands to start the app:
+**Edit `tailwind.config.js`:**
 
-   ```bash
-   npm install
-   npm start
-   ```
+```js
+content: ["./src/**/*.{js,jsx,ts,tsx}"]
+```
 
-**Key Features Implemented**
+**Edit `src/index.css`:**
 
-* **Home Page**: Added a dynamic EMI calculator for guest users to estimate total loan repayment, interest, and monthly EMI.
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
 
-* **Customer Support Page**: Created a static support form and implemented backend to save queries (name, email, mobile, message) into the database for further follow-up and tracking.
+*(Ensure `index.css` is imported in `index.js`)*
 
-* **Login and Signup**: Designed forms for user authentication.
+---
 
-* **OTP Verification**: Implemented OTP page as part of secure login/registration flow.
+### 3️⃣ Install Required Packages
 
-* **User Profile Management**: Users can view and update their basic details such as name and password.
+```bash
+npm install react-router-dom axios
+```
 
-* **Dashboards**: Integrated three separate dashboards based on roles:
+**Additional Packages:**
 
-  * Admin Dashboard
-  * Loan Officer Dashboard
-  * Borrower/User Dashboard
+```bash
+npm install @headlessui/react @heroicons/react clsx date-fns
+```
 
-* **Apply Loan Functionality**: Implemented loan application feature for users. Users can view their loan history and submit new loan applications. Once submitted, the application is sent to the loan officer for review.
+---
 
-* **Loan Officer Dashboard Enhancements**: Created views for total applications, pending applications, approved applications, and rejected applications.
+### 4️⃣ Run the Application
 
-* **Admin Dashboard Enhancements**:
-
-  * **User Management**: Admin can view and manage borrower details by name or email.
-  * **Loan Application Management**: Admin can approve or reject loan applications.
-  * **Loan Product Management**: Admin can create, update, delete, and view loan products.
-
-All pages are styled using Tailwind CSS and designed for responsiveness and clean layout.
+```bash
+npm install
+npm start
+```
 
 ---
