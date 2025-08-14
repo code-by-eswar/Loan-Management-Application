@@ -1,6 +1,7 @@
+
 # lms-backend
 
-This is the backend for the Loan Management System (LMS), built with Spring Boot.
+Backend for the Loan Management System (LMS), built with Spring Boot. It provides RESTful APIs for user authentication, loan management, EMI schedules, penalties, audit logs, and more.
 
 ## Prerequisites
 
@@ -42,13 +43,16 @@ This is the backend for the Loan Management System (LMS), built with Spring Boot
    mvn spring-boot:run
    
 
+
 ## Project Structure
 
-- src/main/java/com/Project/lms_backend/model - Entity classes (uses Lombok for boilerplate code reduction)
-- src/main/java/com/Project/lms_backend/repository - Spring Data JPA repositories
-- src/main/java/com/Project/lms_backend/service - Service layer (includes password hashing for security)
-- src/main/java/com/Project/lms_backend/controller - REST controllers
-- src/main/resources/application.properties - Configuration
+- **model/**: Entity classes for User, Role, Loan, LoanProduct, Emi, Penalty, Otp, AuditLog, Document
+- **repository/**: Spring Data JPA repositories for User, Otp, etc.
+- **service/**: Business logic for Auth, User, Otp, Email
+- **controller/**: REST controllers for authentication and user profile
+- **Security/**: JWT utilities and authorization filter
+- **config/**: Security and CORS configuration
+- **resources/application.properties**: Main configuration file
 
 ## Security
 
@@ -75,68 +79,74 @@ This is the backend for the Loan Management System (LMS), built with Spring Boot
 - Make sure your database is running and accessible.
 - If Maven cannot find plugins, check your internet connection and run mvn clean install again.
 
+
 ## Features
 
-- User authentication with OTP and password (SHA-256 hashed)
-- Role-based access control (Admin, User, Officer)
-- RESTful API endpoints
+- User authentication with OTP and password (Bcrypt hashed)
+- Role-based access control (Admin, Officer, Borrower)
+- JWT-based stateless authentication
+- Loan application, approval, rejection, and audit logging
+- EMI schedule and penalty management
+- Email notifications for OTP
+
 
 
 ## API Endpoints (Overview)
 
-- /api/auth/login – User login (with OTP)
-- /api/auth/signup – User registration
-- /api/auth/verify-otp – OTP verification
-- /api/users/profile – User profile management (Admin,Borrower,LoanOfficer)
+- `POST /api/auth/signup` – User registration
+- `POST /api/auth/signin` – Login (triggers OTP)
+- `POST /api/auth/verify-otp` – OTP verification (returns JWT)
+- `GET /api/user/profile` – Get user profile (JWT required)
+- `PUT /api/user/profile` – Update user profile (JWT required)
 
+> For full details, see controller classes in `src/main/java/com/Project/lms_backend/controller/`
 
-> For full details, see controller classes in src/main/java/com/Project/lms_backend/controller/
+## Contributing
 
-## Controllers
-- **AdminController**: Handles admin-specific operations.
-- **AdminUserController**: Manages admin user-related actions.
-- **AuthController**: Manages authentication, including login, signup, and OTP verification.
-- **LoanController**: Handles loan-related operations.
-- **LoanOfficerController**: Manages loan officer-specific actions.
-- **LoanProductController**: Handles loan product management.
-- **SupportController**: Manages customer support requests.
-- **UserController**: Handles user-specific operations.
-
-## Services
-- **AdminUserService**: Provides services for admin user management.
-- **AuthService**: Handles authentication logic.
-- **EmailService**: Manages email notifications.
-- **LoanProductService**: Provides services for loan product management.
-- **LoanService**: Handles loan-related business logic.
-- **OtpService**: Manages OTP generation and validation.
-- **SupportRequestService**: Handles customer support requests.
-- **UserService**: Manages user-related operations.
-
-## Models
-- **AuditLog**: Represents audit logs for tracking changes.
-- **Document**: Represents documents related to loans.
-- **Emi**: Represents EMI schedules.
-- **Loan**: Represents loan details.
-- **LoanProduct**: Represents loan products.
-- **LoanStatus**: Represents the status of loans.
-- **Otp**: Represents OTP details.
-- **Penalty**: Represents penalties for late payments.
-- **Role**: Represents user roles.
-- **SupportRequest**: Represents customer support requests.
-- **User**: Represents user details.
-
-## Repositories
-- **LoanProductRepository**: Repository for loan products.
-- **LoanRepository**: Repository for loans.
-- **OtpRepository**: Repository for OTPs.
-- **SupportRequestRepository**: Repository for support requests.
-- **UserRepository**: Repository for user data.
+Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
 ## License
 
 This project is for demonstration purposes.
 
-## Application.properties
 
-use your application.properties with your database password and add them in .env file
-jwt.secret=${JWT_SECRET} - use your JWT secret key
+## Application.properties & Environment
+
+- Set DB, mail, and JWT secrets in `.env` and reference them in `application.properties`.
+- Example:
+  ```properties
+  spring.datasource.url=${DB_URL}
+  spring.datasource.username=${DB_USERNAME}
+  spring.datasource.password=${DB_PASSWORD}
+  jwt.secret=${JWT_SECRET}
+  jwt.expiration=${JWT_EXPIRATION}
+  spring.mail.username=${MAIL_USERNAME}
+  spring.mail.password=${MAIL_PASSWORD}
+  ```
+
+## Main Models
+
+- **User**: id, name, email, password, role, active, createdAt
+- **Role**: BORROWER, OFFICER, ADMIN
+- **Loan**: id, user, product, amount, termMonths, interestRate, status, purpose, reviewedBy, reason
+- **LoanProduct**: id, name, interestRate, minAmount, maxAmount, tenureMonths
+- **Emi**: id, dueDate, amount, status (PAID/DUE/OVERDUE), paidAt, loan
+- **Penalty**: id, emi, user, amount, reason, issuedDate
+- **Otp**: id, user, otpCode, type, used, createdAt, expiresAt
+- **AuditLog**: id, action (APPROVED/REJECTED/FORWARDED), user, loan, timestamp, notes
+- **Document**: id, fileName, fileType, filePath, uploadedAt, loan
+
+## Security
+
+- Passwords are hashed with Bcrypt
+- JWT tokens for authentication
+- CORS enabled for frontend (http://localhost:3000)
+
+## How to Run
+
+1. Configure `.env` and `application.properties`
+2. Build: `mvn clean install`
+3. Run: `mvn spring-boot:run`
+
+---
+For questions or contributions, open an issue or pull request.
