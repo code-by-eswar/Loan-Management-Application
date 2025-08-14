@@ -106,6 +106,7 @@ public class AuthService {
         }
 
         String jwtToken = jwtUtil.generateToken(user);
-        return jwtToken;
+        // Return userId and token as JSON
+        return String.format("{\"token\":\"%s\",\"userId\":%d}", jwtToken, user.getId());
     }
 }
