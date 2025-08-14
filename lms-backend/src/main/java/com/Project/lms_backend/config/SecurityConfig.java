@@ -31,6 +31,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/support/**").permitAll()
 
+                .requestMatchers("/api/admin/support/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/audit-logs").hasRole("ADMIN")
+
+
                 // ✅ Borrower: Apply for loan
                 .requestMatchers("/api/user/loan/apply").hasRole("BORROWER")
 
@@ -46,9 +50,11 @@ public class SecurityConfig {
 
                 // ✅ Admin-only for other loan-product management (create, update, delete)
                 .requestMatchers("/api/admin/loan-products/**").hasRole("ADMIN")
+              .requestMatchers(HttpMethod.GET, "/api/user/documents/sanction-letter/*").hasRole("BORROWER")
 
                 // ✅ User dashboard and features
                 .requestMatchers("/api/user/**").authenticated()
+                
 
                 // ✅ Fallback: any other request must be authenticated
                 .anyRequest().authenticated()

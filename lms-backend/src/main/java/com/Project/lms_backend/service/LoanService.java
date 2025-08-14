@@ -20,17 +20,24 @@ import com.Project.lms_backend.repository.UserRepository;
  
 @Service
 public class LoanService {
+<<<<<<< HEAD
     @Autowired
     private com.Project.lms_backend.service.AuditLogService auditLogService;
+=======
+   
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
  
     @Autowired
     private LoanRepository loanRepository;
- 
+
     @Autowired
     private UserRepository userRepository;
- 
+
     @Autowired
     private LoanProductRepository loanProductRepository;
+
+    @Autowired
+    private com.Project.lms_backend.repository.EmiRepository emiRepository;
 
     // ✅ 1. View all loans for logged-in user
     public List<LoanResponseDTO> getLoansByUserEmail(String email) {
@@ -66,6 +73,11 @@ public class LoanService {
         LoanProduct product = loanProductRepository.findById(request.getProductId())
                 .orElseThrow(() -> new IllegalArgumentException("Loan product not found"));
  
+        // 🔹 Duplicate Loan Check: Prevent applying for same product twice
+    boolean exists = loanRepository.existsByUserAndProduct(user, product);
+    if (exists) {
+        throw new IllegalArgumentException("You have already applied for this loan product.");
+    }
         Loan loan = new Loan();
         loan.setUser(user);
         loan.setProduct(product);
@@ -85,12 +97,16 @@ public class LoanService {
         loan.setOfficerRemark(null);
  
         loan = loanRepository.save(loan); // assign saved loan with ID
+<<<<<<< HEAD
         auditLogService.logAction(
             com.Project.lms_backend.model.AuditLog.Action.APPLIED,
             user,
             loan,
             "Loan applied by user. Purpose: " + request.getPurpose()
         );
+=======
+        
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
     }
 
       // ✅ 3. Officer: Get all loans
@@ -113,6 +129,7 @@ public class LoanService {
 
         loanRepository.save(loan);
 
+<<<<<<< HEAD
         // Insert audit log entry
         auditLogService.logAction(
             com.Project.lms_backend.model.AuditLog.Action.REVIEWED,
@@ -120,6 +137,25 @@ public class LoanService {
             loan,
             "Loan reviewed by officer. Remark: " + remark
         );
+=======
+       
+    }
+
+    /**
+     * Calculates the monthly EMI amount using the standard formula:
+     * EMI = [P x R x (1+R)^N] / [(1+R)^N-1]
+     * P = principal, R = monthly interest rate, N = number of months
+     */
+    public java.math.BigDecimal calculateEmiAmount(double principal, double annualInterestRate, int tenureMonths) {
+        double monthlyRate = annualInterestRate / 12.0 / 100.0;
+        if (monthlyRate == 0) {
+            // No interest case
+            return java.math.BigDecimal.valueOf(principal / tenureMonths).setScale(2, java.math.RoundingMode.HALF_UP);
+        }
+        double emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
+                (Math.pow(1 + monthlyRate, tenureMonths) - 1);
+        return java.math.BigDecimal.valueOf(emi).setScale(2, java.math.RoundingMode.HALF_UP);
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
     }
 
    
@@ -141,6 +177,7 @@ public class LoanService {
         loan.setStatus(LoanStatus.APPROVED);
         loanRepository.save(loan);
 
+<<<<<<< HEAD
         // Log audit entry for approval
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new RuntimeException("Admin not found"));
@@ -151,6 +188,8 @@ public class LoanService {
             "Loan approved by admin."
         );
 
+=======
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
         return true;
     }
  
@@ -166,6 +205,7 @@ public class LoanService {
         loan.setStatus(LoanStatus.REJECTED);
         loanRepository.save(loan);
 
+<<<<<<< HEAD
         // Log audit entry for rejection
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new RuntimeException("Admin not found"));
@@ -175,6 +215,9 @@ public class LoanService {
             loan,
             "Loan rejected by admin."
         );
+=======
+      
+>>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
 
         return true;
     }

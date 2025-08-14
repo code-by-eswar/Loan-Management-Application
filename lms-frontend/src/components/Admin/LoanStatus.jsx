@@ -1,28 +1,28 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FiDownload, FiSearch } from "react-icons/fi";
+import {
+  PieChart, Pie, Cell, Tooltip, Legend,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid
+} from "recharts";
 
 export default function LoanStatus() {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState({ show: false, msg: "", ok: true });
   const [filterUserId, setFilterUserId] = useState("");
-  const [filterStatus, setFilterStatus] = useState(""); // <-- NEW
+  const [filterStatus, setFilterStatus] = useState("");
   const [filteredLoans, setFilteredLoans] = useState([]);
 
   const token = localStorage.getItem("token");
 
   const axiosConfig = {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   };
 
   const BASE_URL = "http://localhost:8080/api/admin";
 
-  useEffect(() => {
-    fetchLoans();
-  }, []);
+  useEffect(() => { fetchLoans(); }, []);
 
   useEffect(() => {
     setFilteredLoans(
@@ -52,44 +52,35 @@ export default function LoanStatus() {
 
   const handleApprove = async (id, status) => {
     if (status === "PENDING") {
-      setToast({ show: true, msg: "Loan hasn't been reviewed by officer yet.", ok: false });
-      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000);
+      showToast("Loan hasn't been reviewed by officer yet.", false);
       return;
     }
     try {
       const res = await axios.put(`${BASE_URL}/approve/${id}`, {}, axiosConfig);
-      setToast({ show: true, msg: res.data, ok: true });
-      setTimeout(() => setToast({ show: false, msg: "", ok: true }), 3000); // Hide after 3s
+      showToast(res.data, true);
       fetchLoans();
     } catch (err) {
-      setToast({
-        show: true,
-        msg: err.response?.data || "Approve failed",
-        ok: false,
-      });
-      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000); // Hide after 3s
+      showToast(err.response?.data || "Approve failed", false);
     }
   };
 
   const handleReject = async (id, status) => {
     if (status === "PENDING") {
-      setToast({ show: true, msg: "Loan hasn't been reviewed by officer yet.", ok: false });
-      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000);
+      showToast("Loan hasn't been reviewed by officer yet.", false);
       return;
     }
     try {
       const res = await axios.put(`${BASE_URL}/reject/${id}`, {}, axiosConfig);
-      setToast({ show: true, msg: res.data, ok: true });
-      setTimeout(() => setToast({ show: false, msg: "", ok: true }), 3000); // Hide after 3s
+      showToast(res.data, true);
       fetchLoans();
     } catch (err) {
-      setToast({
-        show: true,
-        msg: err.response?.data || "Reject failed",
-        ok: false,
-      });
-      setTimeout(() => setToast({ show: false, msg: "", ok: false }), 3000); // Hide after 3s
+      showToast(err.response?.data || "Reject failed", false);
     }
+  };
+
+  const showToast = (msg, ok) => {
+    setToast({ show: true, msg, ok });
+    setTimeout(() => setToast({ show: false, msg: "", ok }), 3000);
   };
 
   // Dashboard summary
@@ -98,6 +89,35 @@ export default function LoanStatus() {
   const rejected = loans.filter(l => l.status === "REJECTED").length;
   const pending = loans.filter(l => l.status === "PENDING").length;
   const reviewed = loans.filter(l => l.status === "REVIEWED").length;
+
+  // Pie chart data
+  const pieData = [
+    { name: "Approved", value: approved },
+    { name: "Pending", value: pending },
+    { name: "Reviewed", value: reviewed },
+    { name: "Rejected", value: rejected },
+  ];
+  const COLORS = ["#22c55e", "#eab308", "#3b82f6", "#ef4444"];
+
+  // Monthly chart data (dummy until backend provides monthly counts)
+  const monthlyData = [
+    { month: "Jan", total: 0 },
+    { month: "Feb", total: 0 },
+    { month: "Mar", total: 0 },
+    { month: "Apr", total: 0 },
+    { month: "May", total: 0 },
+    { month: "Jun", total: 0 },
+    { month: "Jul", total: 0 },
+    { month: "Aug", total: 0 },
+    { month: "Sep", total: 0 },
+    { month: "Oct", total: 0 },
+    { month: "Nov", total: 0 },
+    { month: "Dec", total: 0 },
+  ];
+  loans.forEach(loan => {
+    const month = new Date(loan.createdAt || loan.date || new Date()).getMonth();
+    monthlyData[month].total += 1;
+  });
 
   // Download CSV
   const handleDownload = () => {
@@ -126,6 +146,44 @@ export default function LoanStatus() {
   return (
     <>
       <h2 className="text-xl font-bold text-blue-800 mb-3 tracking-tight">Loan Applications</h2>
+
+      {/* Dashboard Section */}
+      <div className="bg-white p-4 rounded shadow mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 className="font-bold text-sm mb-2">Loan Status Distribution</h3>
+          <PieChart width={300} height={300}>
+            <Pie
+              data={pieData}
+              cx="50%"
+              cy="50%"
+              outerRadius={80}
+              fill="#8884d8"
+              dataKey="value"
+              label
+            >
+              {pieData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip />
+            <Legend />
+          </PieChart>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-sm mb-2">Monthly Loan Applications</h3>
+          <BarChart width={400} height={200} data={monthlyData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="month" />
+            <YAxis allowDecimals={false} />
+            <Tooltip />
+            <Legend />
+            <Bar dataKey="total" fill="#3b82f6" />
+          </BarChart>
+        </div>
+      </div>
+
+      {/* Summary Badges */}
       <div className="flex flex-wrap gap-2 mb-4 text-xs">
         <span className="bg-white border rounded px-2 py-1 text-blue-700">Total: {total}</span>
         <span className="bg-green-100 border border-green-200 rounded px-2 py-1 text-green-700">Approved: {approved}</span>
@@ -134,6 +192,7 @@ export default function LoanStatus() {
         <span className="bg-red-100 border border-red-200 rounded px-2 py-1 text-red-700">Rejected: {rejected}</span>
       </div>
 
+      {/* Filters */}
       <div className="flex flex-col md:flex-row items-center gap-2 mb-3">
         <div className="flex items-center bg-white rounded shadow px-2 py-1 w-full md:w-1/4">
           <FiSearch className="text-blue-500 mr-2" />
@@ -160,11 +219,11 @@ export default function LoanStatus() {
           onClick={handleDownload}
           className="flex items-center gap-1 bg-blue-600 text-white px-2 py-1 rounded shadow hover:bg-blue-700 text-xs"
         >
-          <FiDownload />
-          Download CSV
+          <FiDownload /> Download CSV
         </button>
       </div>
 
+      {/* Toast Notification */}
       {toast.show && (
         <div
           className={`fixed top-6 right-6 z-50 px-4 py-2 rounded shadow transition-all duration-500 animate-slide-in
@@ -174,6 +233,7 @@ export default function LoanStatus() {
         </div>
       )}
 
+      {/* Loan Table */}
       <div className="bg-white rounded shadow p-2">
         {loading ? (
           <div className="flex items-center justify-center h-20">
@@ -202,10 +262,7 @@ export default function LoanStatus() {
               </thead>
               <tbody>
                 {filteredLoans.map((loan) => (
-                  <tr
-                    key={loan.id}
-                    className="text-center bg-white hover:bg-blue-50"
-                  >
+                  <tr key={loan.id} className="text-center bg-white hover:bg-blue-50">
                     <td className="p-2 font-semibold text-blue-700">{loan.id}</td>
                     <td className="p-2">{loan.applicantName || loan.user?.name || "N/A"}</td>
                     <td className="p-2">{loan.product?.name || "N/A"}</td>
@@ -225,14 +282,14 @@ export default function LoanStatus() {
                       <button
                         onClick={() => handleApprove(loan.id, loan.status)}
                         disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
-                        className="bg-green-500 text-white px-2 py-1 rounded shadow hover:bg-green-600 focus:ring-2 focus:ring-green-300 transition disabled:opacity-50 text-xs"
+                        className="bg-green-500 text-white px-2 py-1 rounded shadow hover:bg-green-600 transition disabled:opacity-50 text-xs"
                       >
                         Approve
                       </button>
                       <button
                         onClick={() => handleReject(loan.id, loan.status)}
                         disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
-                        className="bg-red-500 text-white px-2 py-1 rounded shadow hover:bg-red-600 focus:ring-2 focus:ring-red-300 transition disabled:opacity-50 text-xs"
+                        className="bg-red-500 text-white px-2 py-1 rounded shadow hover:bg-red-600 transition disabled:opacity-50 text-xs"
                       >
                         Reject
                       </button>
@@ -244,6 +301,7 @@ export default function LoanStatus() {
           </div>
         )}
       </div>
+
       {/* Animations */}
       <style>
         {`

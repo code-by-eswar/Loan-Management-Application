@@ -36,9 +36,9 @@ public class AuditLog {
 
     // Enum for allowed actions
     public enum Action {
-    APPLIED,
-    APPROVED,
-    REJECTED,
-    REVIEWED
+        APPLIED,
+        APPROVED,
+        REJECTED,
+        REVIEWED
     }
 }
