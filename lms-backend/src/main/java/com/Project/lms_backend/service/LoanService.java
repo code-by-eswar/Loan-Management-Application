@@ -65,6 +65,11 @@ public class LoanService {
         LoanProduct product = loanProductRepository.findById(request.getProductId())
                 .orElseThrow(() -> new IllegalArgumentException("Loan product not found"));
  
+        // 🔹 Duplicate Loan Check: Prevent applying for same product twice
+    boolean exists = loanRepository.existsByUserAndProduct(user, product);
+    if (exists) {
+        throw new IllegalArgumentException("You have already applied for this loan product.");
+    }
         Loan loan = new Loan();
         loan.setUser(user);
         loan.setProduct(product);

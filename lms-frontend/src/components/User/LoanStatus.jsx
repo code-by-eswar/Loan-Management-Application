@@ -9,6 +9,10 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+
 const STATUS_COLORS = {
   PENDING: "#fbbf24", // yellow
   REVIEWED: "#3b82f6", // blue
@@ -18,7 +22,9 @@ const STATUS_COLORS = {
 
 const STATUSES = ["ALL", "PENDING", "REVIEWED", "APPROVED", "REJECTED"];
 
+
 // Explicit Tailwind classes for buttons to avoid purge issues
+
 const STATUS_BUTTON_CLASSES = {
   ALL: "bg-gray-500 text-white",
   PENDING: "bg-yellow-500 text-white",
@@ -31,28 +37,70 @@ const LoanStatus = () => {
   const [loans, setLoans] = useState([]);
   const [filterStatus, setFilterStatus] = useState("ALL");
 
-  useEffect(() => {
-    const fetchLoans = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const response = await axios.get(
-          "http://localhost:8080/api/user/loans",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        setLoans(response.data);
-      } catch (error) {
-        console.error("Error fetching loans:", error);
-      }
-    };
+  const fetchLoans = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get("http://localhost:8080/api/user/loans", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setLoans(response.data);
+    } catch (error) {
+      console.error("Error fetching loans:", error);
+    }
+  };
 
+  useEffect(() => {
     fetchLoans();
   }, []);
 
+
   // Filter loans according to filterStatus
+
+  const handleDownload = async (loan) => {
+    if (loan.status !== "APPROVED") {
+      toast.error(
+        "Unable to download because your loan is not yet sanctioned.",
+        { position: "top-center", autoClose: 4000 }
+      );
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get(
+        `http://localhost:8080/api/user/documents/sanction-letter/${loan.loanId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: "blob",
+        }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `sanction_letter_${loan.loanId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      console.error(
+        "Error downloading sanction letter:",
+        error.response || error
+      );
+      toast.error(
+        "Failed to download sanction letter. Please try again later.",
+        {
+          position: "top-center",
+          autoClose: 4000,
+        }
+      );
+    }
+  };
+
+  // Filter loans
+
   const filteredLoans =
     filterStatus === "ALL"
       ? loans
@@ -68,6 +116,9 @@ const LoanStatus = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
+
+      <ToastContainer />
+
       <h2 className="text-2xl font-semibold text-blue-800 mb-6">
         Your Loan Applications
       </h2>
@@ -133,6 +184,7 @@ const LoanStatus = () => {
                 <th className="px-6 py-3 text-left">Status</th>
                 <th className="px-6 py-3 text-left">Purpose</th>
                 <th className="px-6 py-3 text-left">Created</th>
+                <th className="px-6 py-3 text-left">Sanction Letter</th>
               </tr>
             </thead>
             <tbody>
@@ -162,6 +214,16 @@ const LoanStatus = () => {
                   <td className="px-6 py-3">
                     {new Date(loan.createdAt).toLocaleDateString()}
                   </td>
+
+                  <td className="px-6 py-3">
+                    <button
+                      onClick={() => handleDownload(loan)}
+                      className="px-4 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+                    >
+                      Download
+                    </button>
+                  </td>
+
                 </tr>
               ))}
             </tbody>
