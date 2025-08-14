@@ -1,13 +1,13 @@
+import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import AdminSupportRequests from "./AdminSupportRequests";
+import AuditLogs from "./AuditLogs";
 import LoanStatus from "./LoanStatus";
 import ManageLoans from "./ManageLoans";
 import ManageUsers from "./ManageUsers";
-import AdminSupportRequests from "./AdminSupportRequests";
-import AuditLogs from "./AuditLogs";
-
-
+ 
+ 
 const Dashboard = ({ counts }) => (
   <>
   <section className="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-6 md:p-10 mb-8 shadow animate-fade-in">
@@ -19,62 +19,62 @@ const Dashboard = ({ counts }) => (
     </p>
   </section>
   <section>
-    
+   
     {/* Display counts */}
     <div className="flex flex-wrap gap-6 text-sm font-semibold justify-center">
   <div className="bg-white rounded-xl shadow-lg p-8 flex flex-col items-center w-36">
     <span className="text-gray-500 uppercase text-xs mb-1">Total Loans</span>
     <span className="text-3xl font-bold text-blue-700">{counts.total}</span>
   </div>
-
+ 
   <div className="bg-green-100 border border-green-300 rounded-xl shadow-lg p-8 flex flex-col items-center w-36">
     <span className="text-green-700 uppercase text-xs mb-1">Approved</span>
     <span className="text-3xl font-bold text-green-700">{counts.approved}</span>
   </div>
-
+ 
   <div className="bg-yellow-100 border border-yellow-300 rounded-xl shadow-lg p-8 flex flex-col items-center w-36">
     <span className="text-yellow-700 uppercase text-xs mb-1">Pending</span>
     <span className="text-3xl font-bold text-yellow-700">{counts.pending}</span>
   </div>
-
+ 
   <div className="bg-blue-100 border border-blue-300 rounded-xl shadow-lg p-8 flex flex-col items-center w-36">
     <span className="text-blue-700 uppercase text-xs mb-1">Reviewed</span>
     <span className="text-3xl font-bold text-blue-700">{counts.reviewed}</span>
   </div>
-
+ 
   <div className="bg-red-100 border border-red-300 rounded-xl shadow-lg p-8 flex flex-col items-center w-36">
     <span className="text-red-700 uppercase text-xs mb-1">Rejected</span>
     <span className="text-3xl font-bold text-red-700">{counts.rejected}</span>
   </div>
 </div>
-
+ 
   </section>
   </>
 );
-
+ 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-
+ 
   const handleLogout = () => {
     localStorage.removeItem("token");
     navigate("/");
   };
-
+ 
   let userName = localStorage.getItem("userName") || "Admin";
   if (userName.length > 0) {
     userName = userName.charAt(0).toUpperCase() + userName.slice(1);
   }
-
+ 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-
+ 
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
-
+ 
   const token = localStorage.getItem("token");
   const axiosConfig = { headers: { Authorization: `Bearer ${token}` } };
   const BASE_URL = "http://localhost:8080/api/admin";
-
+ 
   useEffect(() => {
     function handleClickOutside(e) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -84,7 +84,7 @@ const AdminDashboard = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
+ 
   useEffect(() => {
     const fetchLoans = async () => {
       try {
@@ -98,25 +98,17 @@ const AdminDashboard = () => {
     };
     fetchLoans();
   }, []);
-
+ 
   // Calculate loan status counts
   const total = loans.length;
   const approved = loans.filter(l => l.status === "APPROVED").length;
   const rejected = loans.filter(l => l.status === "REJECTED").length;
   const pending = loans.filter(l => l.status === "PENDING").length;
   const reviewed = loans.filter(l => l.status === "REVIEWED").length;
-
+ 
   const counts = { total, approved, rejected, pending, reviewed };
-
+ 
   const sidebarItems = [
-<<<<<<< HEAD
-  { label: "Dashboard", component: "Dashboard" },
-  { label: "User Management", component: "ManageUsers" },
-  { label: "Loan Applications", component: "LoanStatus" },
-  { label: "Manage Loans", component: "ManageLoans" },
-  { label: "Audit Logs", component: "AuditLogs" }
-  // Add more items as needed
-=======
     { label: "Dashboard", component: "Dashboard" },
     { label: "User Management", component: "ManageUsers" },
     { label: "Loan Applications", component: "LoanStatus" },
@@ -124,28 +116,19 @@ const AdminDashboard = () => {
     { label: "Support Requests", component: "AdminSupportRequests" },
     { label: "Audit Logs", component: "AuditLogs" }
     // Add more items as needed
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
   ];
-
+ 
   const [activeSection, setActiveSection] = useState("Dashboard");
-
+ 
   const sectionComponents = {
-<<<<<<< HEAD
-  "Dashboard": <Dashboard />,
-  "ManageUsers": <ManageUsers />,
-  "LoanStatus": <LoanStatus />,
-  "ManageLoans": <ManageLoans />,
-  // Add more mappings as needed
-=======
     "Dashboard": <Dashboard counts={counts} />,
     "ManageUsers": <ManageUsers />,
     "LoanStatus": <LoanStatus />,
     "ManageLoans": <ManageLoans />,
     "AdminSupportRequests": <AdminSupportRequests />,
     "AuditLogs": <AuditLogs />
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
   };
-
+ 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar */}
@@ -183,7 +166,7 @@ const AdminDashboard = () => {
           )}
         </div>
       </nav>
-
+ 
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4">
@@ -200,7 +183,7 @@ const AdminDashboard = () => {
             ))}
           </nav>
         </aside>
-
+ 
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           <div className="bg-white rounded-xl p-6 md:p-10 shadow min-h-[500px]">
@@ -221,5 +204,7 @@ const AdminDashboard = () => {
     </div>
   );
 };
-
+ 
 export default AdminDashboard;
+ 
+ 

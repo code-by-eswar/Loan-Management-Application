@@ -1,27 +1,16 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanStatus from "./LoanStatus";
 
-import ApplyLoan from "./ApplyLoan"; // ✅ NEW: Import ApplyLoan
-import EMISchedule from "../EMI/EMISchedule";
-
-const navLinks = [
-  { label: "Dashboard" },
-  { label: "Apply Loan" },
-  { label: "Loan Status" },
-  { label: "EMI Schedule" },
-  { label: "Penalties" },
-  { label: "Download Summary" },
-
-import ApplyLoan from "./ApplyLoan";
-import axios from "axios";
 import {
-  HomeIcon,
-  PlusCircleIcon,
-  ClipboardListIcon,
   CalendarIcon,
-  DownloadIcon,
+  ClipboardListIcon,
+  HomeIcon,
+  PlusCircleIcon
 } from "@heroicons/react/outline";
+import axios from "axios";
+import EMISchedule from "../EMI/EMISchedule";
+import ApplyLoan from "./ApplyLoan"; // ✅ NEW: Import ApplyLoan
 
 const STATUS_COLORS = {
   PENDING: "#fbbf24",
@@ -34,8 +23,7 @@ const navLinks = [
   { label: "Dashboard", icon: <HomeIcon className="w-5 h-5" /> },
   { label: "Apply Loan", icon: <PlusCircleIcon className="w-5 h-5" /> },
   { label: "Loan Status", icon: <ClipboardListIcon className="w-5 h-5" /> },
-  { label: "EMI Schedule", icon: <CalendarIcon className="w-5 h-5" /> },
-  { label: "Download Summary", icon: <DownloadIcon className="w-5 h-5" /> },
+  { label: "EMI Schedule", icon: <CalendarIcon className="w-5 h-5" /> }
 
 ];
 

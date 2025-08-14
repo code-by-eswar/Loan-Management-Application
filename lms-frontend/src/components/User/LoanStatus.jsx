@@ -1,30 +1,25 @@
-import React, { useEffect, useState } from "react";
 import axios from "axios";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-
+import { useEffect, useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
-
+import {
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
+ 
 const STATUS_COLORS = {
   PENDING: "#fbbf24", // yellow
   REVIEWED: "#3b82f6", // blue
   APPROVED: "#22c55e", // green
   REJECTED: "#ef4444", // red
 };
-
+ 
 const STATUSES = ["ALL", "PENDING", "REVIEWED", "APPROVED", "REJECTED"];
-
-
-// Explicit Tailwind classes for buttons to avoid purge issues
-
+ 
 const STATUS_BUTTON_CLASSES = {
   ALL: "bg-gray-500 text-white",
   PENDING: "bg-yellow-500 text-white",
@@ -32,11 +27,11 @@ const STATUS_BUTTON_CLASSES = {
   APPROVED: "bg-green-500 text-white",
   REJECTED: "bg-red-500 text-white",
 };
-
+ 
 const LoanStatus = () => {
   const [loans, setLoans] = useState([]);
   const [filterStatus, setFilterStatus] = useState("ALL");
-
+ 
   const fetchLoans = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -50,14 +45,11 @@ const LoanStatus = () => {
       console.error("Error fetching loans:", error);
     }
   };
-
+ 
   useEffect(() => {
     fetchLoans();
   }, []);
-
-
-  // Filter loans according to filterStatus
-
+ 
   const handleDownload = async (loan) => {
     if (loan.status !== "APPROVED") {
       toast.error(
@@ -66,7 +58,7 @@ const LoanStatus = () => {
       );
       return;
     }
-
+ 
     try {
       const token = localStorage.getItem("token");
       const response = await axios.get(
@@ -76,7 +68,7 @@ const LoanStatus = () => {
           responseType: "blob",
         }
       );
-
+ 
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
@@ -98,14 +90,13 @@ const LoanStatus = () => {
       );
     }
   };
-
+ 
   // Filter loans
-
   const filteredLoans =
     filterStatus === "ALL"
       ? loans
       : loans.filter((loan) => loan.status === filterStatus);
-
+ 
   // Count loans by status for pie chart
   const statusCounts = ["PENDING", "REVIEWED", "APPROVED", "REJECTED"].map(
     (status) => ({
@@ -113,16 +104,14 @@ const LoanStatus = () => {
       value: loans.filter((loan) => loan.status === status).length,
     })
   );
-
+ 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-
       <ToastContainer />
-
       <h2 className="text-2xl font-semibold text-blue-800 mb-6">
         Your Loan Applications
       </h2>
-
+ 
       {/* Buttons for status filter */}
       <div className="mb-6 flex gap-4 flex-wrap">
         {STATUSES.map((status) => (
@@ -139,7 +128,7 @@ const LoanStatus = () => {
           </button>
         ))}
       </div>
-
+ 
       {/* Pie Chart */}
       <div style={{ width: "100%", height: 300, marginBottom: 40 }}>
         <ResponsiveContainer>
@@ -167,15 +156,15 @@ const LoanStatus = () => {
           </PieChart>
         </ResponsiveContainer>
       </div>
-
+ 
       {/* Loan Table */}
       {filteredLoans.length === 0 ? (
         <p className="text-gray-600">No loans found for selected status.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
-            <thead >
-              <tr className="bg-blue-100 text-blue-800">
+            <thead className="bg-blue-100 text-blue-800">
+              <tr>
                 <th className="px-6 py-3 text-left">Loan ID</th>
                 <th className="px-6 py-3 text-left">Product</th>
                 <th className="px-6 py-3 text-left">Amount</th>
@@ -214,7 +203,6 @@ const LoanStatus = () => {
                   <td className="px-6 py-3">
                     {new Date(loan.createdAt).toLocaleDateString()}
                   </td>
-
                   <td className="px-6 py-3">
                     <button
                       onClick={() => handleDownload(loan)}
@@ -223,7 +211,6 @@ const LoanStatus = () => {
                       Download
                     </button>
                   </td>
-
                 </tr>
               ))}
             </tbody>
@@ -233,5 +220,6 @@ const LoanStatus = () => {
     </div>
   );
 };
-
+ 
 export default LoanStatus;
+ 

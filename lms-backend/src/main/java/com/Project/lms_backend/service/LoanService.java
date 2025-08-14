@@ -20,12 +20,10 @@ import com.Project.lms_backend.repository.UserRepository;
  
 @Service
 public class LoanService {
-<<<<<<< HEAD
+
     @Autowired
     private com.Project.lms_backend.service.AuditLogService auditLogService;
-=======
-   
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
+
  
     @Autowired
     private LoanRepository loanRepository;
@@ -97,16 +95,14 @@ public class LoanService {
         loan.setOfficerRemark(null);
  
         loan = loanRepository.save(loan); // assign saved loan with ID
-<<<<<<< HEAD
         auditLogService.logAction(
             com.Project.lms_backend.model.AuditLog.Action.APPLIED,
             user,
             loan,
             "Loan applied by user. Purpose: " + request.getPurpose()
         );
-=======
-        
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
+
+
     }
 
       // ✅ 3. Officer: Get all loans
@@ -129,7 +125,6 @@ public class LoanService {
 
         loanRepository.save(loan);
 
-<<<<<<< HEAD
         // Insert audit log entry
         auditLogService.logAction(
             com.Project.lms_backend.model.AuditLog.Action.REVIEWED,
@@ -137,7 +132,7 @@ public class LoanService {
             loan,
             "Loan reviewed by officer. Remark: " + remark
         );
-=======
+
        
     }
 
@@ -155,7 +150,6 @@ public class LoanService {
         double emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, tenureMonths)) /
                 (Math.pow(1 + monthlyRate, tenureMonths) - 1);
         return java.math.BigDecimal.valueOf(emi).setScale(2, java.math.RoundingMode.HALF_UP);
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
     }
 
    
@@ -177,7 +171,22 @@ public class LoanService {
         loan.setStatus(LoanStatus.APPROVED);
         loanRepository.save(loan);
 
-<<<<<<< HEAD
+          // Generate EMI records for the approved loan
+        int tenure = loan.getTermMonths();
+        java.math.BigDecimal emiAmount = calculateEmiAmount(loan.getAmount(), loan.getInterestRate(), tenure);
+        java.time.LocalDate startDate = java.time.LocalDate.now();
+ 
+        for (int i = 0; i < tenure; i++) {
+            com.Project.lms_backend.model.Emi emi = com.Project.lms_backend.model.Emi.builder()
+                .loan(loan)
+                .amount(emiAmount)
+                .dueDate(startDate.plusMonths(i))
+                .status(com.Project.lms_backend.model.Emi.Status.DUE)
+                .build();
+            emiRepository.save(emi);
+        }
+ 
+
         // Log audit entry for approval
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new RuntimeException("Admin not found"));
@@ -188,8 +197,6 @@ public class LoanService {
             "Loan approved by admin."
         );
 
-=======
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
         return true;
     }
  
@@ -205,7 +212,6 @@ public class LoanService {
         loan.setStatus(LoanStatus.REJECTED);
         loanRepository.save(loan);
 
-<<<<<<< HEAD
         // Log audit entry for rejection
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new RuntimeException("Admin not found"));
@@ -215,9 +221,6 @@ public class LoanService {
             loan,
             "Loan rejected by admin."
         );
-=======
-      
->>>>>>> 96fd11206ccd093a9073ef27cd21fe3287248ea3
 
         return true;
     }

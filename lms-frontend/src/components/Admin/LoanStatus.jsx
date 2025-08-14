@@ -5,7 +5,7 @@ import {
   PieChart, Pie, Cell, Tooltip, Legend,
   BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from "recharts";
-
+ 
 export default function LoanStatus() {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,17 +13,17 @@ export default function LoanStatus() {
   const [filterUserId, setFilterUserId] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filteredLoans, setFilteredLoans] = useState([]);
-
+ 
   const token = localStorage.getItem("token");
-
+ 
   const axiosConfig = {
     headers: { Authorization: `Bearer ${token}` },
   };
-
+ 
   const BASE_URL = "http://localhost:8080/api/admin";
-
+ 
   useEffect(() => { fetchLoans(); }, []);
-
+ 
   useEffect(() => {
     setFilteredLoans(
       loans.filter((loan) => {
@@ -37,7 +37,7 @@ export default function LoanStatus() {
       })
     );
   }, [loans, filterUserId, filterStatus]);
-
+ 
   const fetchLoans = async () => {
     try {
       const res = await axios.get(`${BASE_URL}/loans`, axiosConfig);
@@ -49,7 +49,7 @@ export default function LoanStatus() {
       setLoading(false);
     }
   };
-
+ 
   const handleApprove = async (id, status) => {
     if (status === "PENDING") {
       showToast("Loan hasn't been reviewed by officer yet.", false);
@@ -63,7 +63,7 @@ export default function LoanStatus() {
       showToast(err.response?.data || "Approve failed", false);
     }
   };
-
+ 
   const handleReject = async (id, status) => {
     if (status === "PENDING") {
       showToast("Loan hasn't been reviewed by officer yet.", false);
@@ -77,19 +77,19 @@ export default function LoanStatus() {
       showToast(err.response?.data || "Reject failed", false);
     }
   };
-
+ 
   const showToast = (msg, ok) => {
     setToast({ show: true, msg, ok });
     setTimeout(() => setToast({ show: false, msg: "", ok }), 3000);
   };
-
+ 
   // Dashboard summary
   const total = loans.length;
   const approved = loans.filter(l => l.status === "APPROVED").length;
   const rejected = loans.filter(l => l.status === "REJECTED").length;
   const pending = loans.filter(l => l.status === "PENDING").length;
   const reviewed = loans.filter(l => l.status === "REVIEWED").length;
-
+ 
   // Pie chart data
   const pieData = [
     { name: "Approved", value: approved },
@@ -97,8 +97,8 @@ export default function LoanStatus() {
     { name: "Reviewed", value: reviewed },
     { name: "Rejected", value: rejected },
   ];
-  const COLORS = ["#22c55e", "#eab308", "#3b82f6", "#ef4444"];
-
+  const COLORS = ["#22c55e", "#fdfd19ff", "#3b82f6", "#ef4444"];
+ 
   // Monthly chart data (dummy until backend provides monthly counts)
   const monthlyData = [
     { month: "Jan", total: 0 },
@@ -118,10 +118,10 @@ export default function LoanStatus() {
     const month = new Date(loan.createdAt || loan.date || new Date()).getMonth();
     monthlyData[month].total += 1;
   });
-
+ 
   // Download CSV
   const handleDownload = () => {
-    const headers = ["ID", "User", "Product", "Amount", "Purpose", "Officer", "Status"];
+    const headers = ["ID", "User", "Product", "Amount", "Purpose", "Officer", "Officer Remark", "Status"];
     const rows = filteredLoans.map(l =>
       [
         l.id,
@@ -130,6 +130,7 @@ export default function LoanStatus() {
         l.amount,
         l.purpose || l.reason || "N/A",
         l.reviewedBy?.name || "—",
+        l.officerRemark || "—",
         l.status
       ].join(",")
     );
@@ -142,11 +143,11 @@ export default function LoanStatus() {
     a.click();
     URL.revokeObjectURL(url);
   };
-
+ 
   return (
     <>
       <h2 className="text-xl font-bold text-blue-800 mb-3 tracking-tight">Loan Applications</h2>
-
+ 
       {/* Dashboard Section */}
       <div className="bg-white p-4 rounded shadow mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
@@ -169,7 +170,7 @@ export default function LoanStatus() {
             <Legend />
           </PieChart>
         </div>
-
+ 
         <div>
           <h3 className="font-bold text-sm mb-2">Monthly Loan Applications</h3>
           <BarChart width={400} height={200} data={monthlyData}>
@@ -182,7 +183,7 @@ export default function LoanStatus() {
           </BarChart>
         </div>
       </div>
-
+ 
       {/* Summary Badges */}
       <div className="flex flex-wrap gap-2 mb-4 text-xs">
         <span className="bg-white border rounded px-2 py-1 text-blue-700">Total: {total}</span>
@@ -191,7 +192,7 @@ export default function LoanStatus() {
         <span className="bg-blue-100 border border-blue-200 rounded px-2 py-1 text-blue-700">Reviewed: {reviewed}</span>
         <span className="bg-red-100 border border-red-200 rounded px-2 py-1 text-red-700">Rejected: {rejected}</span>
       </div>
-
+ 
       {/* Filters */}
       <div className="flex flex-col md:flex-row items-center gap-2 mb-3">
         <div className="flex items-center bg-white rounded shadow px-2 py-1 w-full md:w-1/4">
@@ -222,7 +223,7 @@ export default function LoanStatus() {
           <FiDownload /> Download CSV
         </button>
       </div>
-
+ 
       {/* Toast Notification */}
       {toast.show && (
         <div
@@ -232,7 +233,7 @@ export default function LoanStatus() {
           {toast.msg}
         </div>
       )}
-
+ 
       {/* Loan Table */}
       <div className="bg-white rounded shadow p-2">
         {loading ? (
@@ -256,6 +257,7 @@ export default function LoanStatus() {
                   <th className="p-2">Amount</th>
                   <th className="p-2">Purpose</th>
                   <th className="p-2">Officer</th>
+                  <th className="p-2">Officer Remark</th>
                   <th className="p-2">Status</th>
                   <th className="p-2 rounded-r">Action</th>
                 </tr>
@@ -269,6 +271,7 @@ export default function LoanStatus() {
                     <td className="p-2">₹{loan.amount}</td>
                     <td className="p-2">{loan.purpose || loan.reason || "N/A"}</td>
                     <td className="p-2">{loan.reviewedBy?.name || "—"}</td>
+                    <td className="p-2 break-words max-w-[150px]">{loan.officerRemark || "—"}</td>
                     <td className="p-2">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-bold
                         ${loan.status === "APPROVED" ? "bg-green-100 text-green-700" :
@@ -301,7 +304,7 @@ export default function LoanStatus() {
           </div>
         )}
       </div>
-
+ 
       {/* Animations */}
       <style>
         {`
@@ -315,3 +318,5 @@ export default function LoanStatus() {
     </>
   );
 }
+ 
+ 

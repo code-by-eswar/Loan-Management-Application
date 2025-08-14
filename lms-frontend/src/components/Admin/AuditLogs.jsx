@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { useEffect, useState } from "react";
+import { Cell, Legend, Pie, PieChart, Tooltip } from "recharts";
 
 const ACTION_COLORS = {
   ALL: "#838fa3ff",      // gray

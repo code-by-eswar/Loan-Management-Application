@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
+import { useEffect, useState } from "react";
+import { Cell, Legend, Pie, PieChart, Tooltip } from "recharts";
 
 const COLORS = ["#dc2626", "#16a34a"]; // red, green
 
