@@ -20,4 +20,8 @@ public class SupportRequest {
 
     @Column(length = 1000)
     private String query;
+
+     private Integer status; // 0 = Pending, 1 = Resolved, etc.
+
+
 }

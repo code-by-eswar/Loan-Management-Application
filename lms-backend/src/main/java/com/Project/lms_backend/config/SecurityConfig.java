@@ -31,6 +31,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/support/**").permitAll()
 
+                .requestMatchers("/api/admin/support/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/audit-logs").hasRole("ADMIN")
+
+
                 // ✅ Borrower: Apply for loan
                 .requestMatchers("/api/user/loan/apply").hasRole("BORROWER")
 

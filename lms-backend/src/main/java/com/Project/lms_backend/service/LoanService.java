@@ -20,6 +20,7 @@ import com.Project.lms_backend.repository.UserRepository;
  
 @Service
 public class LoanService {
+   
  
     @Autowired
     private LoanRepository loanRepository;
@@ -90,7 +91,8 @@ public class LoanService {
         loan.setOfficerReviewed(false);
         loan.setOfficerRemark(null);
  
-        loanRepository.save(loan);
+        loan = loanRepository.save(loan); // assign saved loan with ID
+        
     }
 
       // ✅ 3. Officer: Get all loans
@@ -112,6 +114,8 @@ public class LoanService {
         loan.setStatus(LoanStatus.REVIEWED); // <-- Ensure status is updated
 
         loanRepository.save(loan);
+
+       
     }
 
     /**
@@ -149,21 +153,6 @@ public class LoanService {
         loan.setStatus(LoanStatus.APPROVED);
         loanRepository.save(loan);
 
-        // Generate EMI records for the approved loan
-        int tenure = loan.getTermMonths();
-        java.math.BigDecimal emiAmount = calculateEmiAmount(loan.getAmount(), loan.getInterestRate(), tenure);
-        java.time.LocalDate startDate = java.time.LocalDate.now();
-
-        for (int i = 0; i < tenure; i++) {
-            com.Project.lms_backend.model.Emi emi = com.Project.lms_backend.model.Emi.builder()
-                .loan(loan)
-                .amount(emiAmount)
-                .dueDate(startDate.plusMonths(i))
-                .status(com.Project.lms_backend.model.Emi.Status.DUE)
-                .build();
-            emiRepository.save(emi);
-        }
-
         return true;
     }
  
@@ -171,13 +160,16 @@ public class LoanService {
     public boolean rejectLoan(Long loanId) {
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() -> new RuntimeException("Loan not found"));
- 
+
         if (!loan.isOfficerReviewed()) {
             return false;
         }
- 
+
         loan.setStatus(LoanStatus.REJECTED);
         loanRepository.save(loan);
+
+      
+
         return true;
     }
 }

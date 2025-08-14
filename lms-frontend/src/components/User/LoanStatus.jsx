@@ -8,8 +8,10 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
 
 const STATUS_COLORS = {
   PENDING: "#fbbf24", // yellow
@@ -19,6 +21,9 @@ const STATUS_COLORS = {
 };
 
 const STATUSES = ["ALL", "PENDING", "REVIEWED", "APPROVED", "REJECTED"];
+
+
+// Explicit Tailwind classes for buttons to avoid purge issues
 
 const STATUS_BUTTON_CLASSES = {
   ALL: "bg-gray-500 text-white",
@@ -49,6 +54,9 @@ const LoanStatus = () => {
   useEffect(() => {
     fetchLoans();
   }, []);
+
+
+  // Filter loans according to filterStatus
 
   const handleDownload = async (loan) => {
     if (loan.status !== "APPROVED") {
@@ -92,6 +100,7 @@ const LoanStatus = () => {
   };
 
   // Filter loans
+
   const filteredLoans =
     filterStatus === "ALL"
       ? loans
@@ -107,7 +116,9 @@ const LoanStatus = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
+
       <ToastContainer />
+
       <h2 className="text-2xl font-semibold text-blue-800 mb-6">
         Your Loan Applications
       </h2>
@@ -163,8 +174,8 @@ const LoanStatus = () => {
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
-            <thead className="bg-blue-100 text-blue-800">
-              <tr>
+            <thead >
+              <tr className="bg-blue-100 text-blue-800">
                 <th className="px-6 py-3 text-left">Loan ID</th>
                 <th className="px-6 py-3 text-left">Product</th>
                 <th className="px-6 py-3 text-left">Amount</th>
@@ -203,6 +214,7 @@ const LoanStatus = () => {
                   <td className="px-6 py-3">
                     {new Date(loan.createdAt).toLocaleDateString()}
                   </td>
+
                   <td className="px-6 py-3">
                     <button
                       onClick={() => handleDownload(loan)}
@@ -211,6 +223,7 @@ const LoanStatus = () => {
                       Download
                     </button>
                   </td>
+
                 </tr>
               ))}
             </tbody>

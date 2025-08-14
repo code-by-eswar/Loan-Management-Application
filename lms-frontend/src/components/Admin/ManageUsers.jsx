@@ -75,7 +75,7 @@ export default function ManageUsers() {
       </div>
       <div className="overflow-x-auto rounded border">
         <table className="min-w-full text-xs">
-          <thead className="bg-purple-100 text-purple-700 uppercase font-semibold">
+          <thead className="bg-blue-100 text-blue-800">
             <tr>
               <th
                 className="p-2 text-left cursor-pointer select-none"
@@ -108,13 +108,13 @@ export default function ManageUsers() {
               filtered.map((user) => (
                 <tr
                   key={user.id}
-                  className="hover:bg-purple-50 transition-all"
+                  className="hover:bg-blue-50 transition-all"
                 >
                   <td className="p-2 font-semibold">{user.id}</td>
                   <td className="p-2 font-medium">{user.name}</td>
                   <td className="p-2">{user.email}</td>
                   <td className="p-2">
-                    <span className="inline-block bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full text-xs font-bold">
+                    <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
                       {user.role}
                     </span>
                   </td>
