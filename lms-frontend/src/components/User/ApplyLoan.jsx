@@ -7,6 +7,12 @@ const ApplyLoan = () => {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState({});
   const [termLimit, setTermLimit] = useState(null);
+  const [amountLimit, setAmountLimit] = useState({ min: null, max: null });
+  const [amountLimits, setAmountLimits] = useState({ min: null, max: null });
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [checkboxError, setCheckboxError] = useState("");
+ 
+
 
   const [loanDetails, setLoanDetails] = useState({
     productId: "",
@@ -41,16 +47,16 @@ const ApplyLoan = () => {
     setLoanDetails({ ...loanDetails, [name]: value });
 
     // If user selects a product, set term limit from backend data
-    if (name === "productId") {
-      const selectedProduct = products.find(
-        (p) => p.id === parseInt(value)
-      );
-      if (selectedProduct) {
-        setTermLimit(selectedProduct.tenureMonths);
-      } else {
-        setTermLimit(null);
-      }
-    }
+  if (name === "productId") {
+  const selectedProduct = products.find(p => p.id === parseInt(value));
+  if (selectedProduct) {
+    setTermLimit(selectedProduct.tenureMonths);
+    setAmountLimit({ min: selectedProduct.minAmount, max: selectedProduct.maxAmount });
+  } else {
+    setTermLimit(null);
+    setAmountLimit({ min: null, max: null });
+  }
+}
 
     // Real-time validation for Aadhaar, PAN, and Phone Number
     let fieldError = "";
@@ -67,6 +73,20 @@ const ApplyLoan = () => {
     if (name === "phoneNumber" && !/^\d{10}$/.test(value)) {
       fieldError = "Phone number must be exactly 10 digits.";
     }
+    // Amount validation based on backend min and max
+ if (name === "amount") {
+    if (amountLimit.min && Number(value) < amountLimit.min) {
+      fieldError = `Amount cannot be less than ${amountLimit.min}.`;
+    } else if (amountLimit.max && Number(value) > amountLimit.max) {
+      fieldError = `Amount cannot exceed ${amountLimit.max}.`;
+    }
+  }
+
+  // Term real-time validation
+  if (name === "termMonths" && termLimit && Number(value) > termLimit) {
+    fieldError = `Term cannot exceed ${termLimit} months.`;
+  }
+
 
     setErrors((prevErrors) => ({
       ...prevErrors,
@@ -89,8 +109,8 @@ const ApplyLoan = () => {
     }
 
     // Monthly income validation
-    if (!loanDetails.monthlyIncome || Number(loanDetails.monthlyIncome) <= 0) {
-      newErrors.monthlyIncome = "Monthly income must be greater than 0.";
+    if (!loanDetails.monthlyIncome || Number(loanDetails.monthlyIncome) < 20000) {
+      newErrors.monthlyIncome = "Monthly income must be at least 20,000.";
     }
 
     // Term months validation based on backend term limit
@@ -106,7 +126,12 @@ const ApplyLoan = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
+if (!acceptedTerms) {
+  setCheckboxError("You must accept the declaration before submitting");
+  return;
+}else {
+  setCheckboxError("");
+}
     if (!validate()) {
       setMessage("");
       return;
@@ -135,6 +160,8 @@ const ApplyLoan = () => {
         });
         setErrors({});
         setTermLimit(null);
+        setAcceptedTerms(false);
+      setCheckboxError("");
       })
       .catch((err) => {
         console.error(err);
@@ -188,15 +215,21 @@ const ApplyLoan = () => {
             <label className="block text-gray-700 mb-1 font-semibold">
               Loan Amount:
             </label>
-            <input
-              type="number"
-              name="amount"
-              value={loanDetails.amount}
-              onChange={handleChange}
-              required
-              min="1000"
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+           <input
+  type="number"
+  name="amount"
+  value={loanDetails.amount}
+  onChange={handleChange}
+  required
+  min={amountLimit.min || 1000}
+  max={amountLimit.max || undefined}
+  className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+/>
+{errors.amount && <div className="text-red-600 text-xs mt-1">{errors.amount}</div>}
+{amountLimit.min && amountLimit.max && (
+  <p className="text-xs text-gray-500">Allowed range: {amountLimit.min} - {amountLimit.max}</p>
+)}
+
           </div>
 
           <div>
@@ -327,12 +360,41 @@ const ApplyLoan = () => {
           )}
         </div>
 
+        {/* Declaration */}
+          <div className="bg-gray-50 border p-3 rounded-md text-sm text-gray-700">
+            <p>
+              I hereby declare that all the information provided in this application is true and correct to
+              the best of my knowledge. I understand that any false information may lead to rejection of
+              my loan application or legal action by the bank.
+            </p>
+          </div>
+          {/* Checkbox */}
+<div className="mt-3">
+  <label className="flex items-center gap-2">
+    <input
+      type="checkbox"
+      checked={acceptedTerms}
+      onChange={(e) => {
+        setAcceptedTerms(e.target.checked);
+        if (e.target.checked) setCheckboxError(""); // clear instantly
+      }}
+    />
+    <span>I hereby declare that the above information is correct</span>
+  </label>
+ 
+  {/* Validation message right below checkbox */}
+  {checkboxError && (
+    <div className="text-red-600 text-xs mt-1">{checkboxError}</div>
+  )}
+</div>
+
         {/* Submit */}
         <div className="text-center">
           <button
             type="submit"
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-lg shadow-md hover:shadow-xl transition duration-300"
           >
+
             Submit Application
           </button>
         </div>

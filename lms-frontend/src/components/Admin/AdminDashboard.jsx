@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import AdminSupportRequests from "./AdminSupportRequests";
 import AuditLogs from "./AuditLogs";
 import LoanStatus from "./LoanStatus";
@@ -54,6 +54,7 @@ const Dashboard = ({ counts }) => (
  
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const { section } = useParams();
  
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -108,6 +109,15 @@ const AdminDashboard = () => {
  
   const counts = { total, approved, rejected, pending, reviewed };
  
+  const sectionComponents = {
+    "Dashboard": <Dashboard counts={counts} />,
+    "ManageUsers": <ManageUsers />,
+    "LoanStatus": <LoanStatus />,
+    "ManageLoans": <ManageLoans />,
+    "AdminSupportRequests": <AdminSupportRequests />,
+    "AuditLogs": <AuditLogs />
+  };
+ 
   const sidebarItems = [
     { label: "Dashboard", component: "Dashboard" },
     { label: "User Management", component: "ManageUsers" },
@@ -118,22 +128,14 @@ const AdminDashboard = () => {
     // Add more items as needed
   ];
  
-  const [activeSection, setActiveSection] = useState("Dashboard");
- 
-  const sectionComponents = {
-    "Dashboard": <Dashboard counts={counts} />,
-    "ManageUsers": <ManageUsers />,
-    "LoanStatus": <LoanStatus />,
-    "ManageLoans": <ManageLoans />,
-    "AdminSupportRequests": <AdminSupportRequests />,
-    "AuditLogs": <AuditLogs />
-  };
+  // Use section from URL, default to "Dashboard"
+  const activeSection = section && sectionComponents[section] ? section : "Dashboard";
  
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Top Navbar */}
       <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md">
-        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">LoanMS</span>
+        <span className="text-2xl font-extrabold text-blue-700 tracking-wide">Lendly</span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
             className="flex items-center gap-2 focus:outline-none"
@@ -174,7 +176,7 @@ const AdminDashboard = () => {
             {sidebarItems.map((item) => (
               <button
                 key={item.label}
-                onClick={() => setActiveSection(item.component)}
+                onClick={() => navigate(`/admindashboard/${item.component}`)}
                 className={`flex items-center px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition
                   ${activeSection === item.component ? "bg-blue-50 text-blue-700 font-bold" : ""}`}
               >
@@ -206,5 +208,4 @@ const AdminDashboard = () => {
 };
  
 export default AdminDashboard;
- 
- 
+

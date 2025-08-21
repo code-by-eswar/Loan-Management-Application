@@ -68,19 +68,6 @@ const EMISchedule = () => {
     fetchData();
   }, [userId]);
 
-  // Handle pay button click (frontend only)
-  const handlePay = (emiId) => {
-    setEmiList((prevList) =>
-      prevList.map((emi) =>
-        emi.id === emiId ? { ...emi, status: 'PAID', paidAt: new Date() } : emi
-      )
-    );
-
-    setMessage(`EMI with ID ${emiId} marked as PAID`);
-
-    setTimeout(() => setMessage(''), 3000); // Hide message after 3s
-  };
-
   // Handle payment button click
   const handleMakePayment = (emiId) => {
     setPaidEmis((prev) => ({ ...prev, [emiId]: true }));

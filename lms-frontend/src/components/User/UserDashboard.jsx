@@ -1,46 +1,46 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LoanStatus from "./LoanStatus";
-
+ 
 import {
   CalendarIcon,
   ClipboardListIcon,
   HomeIcon,
-  PlusCircleIcon
+  PlusCircleIcon,
 } from "@heroicons/react/outline";
 import axios from "axios";
 import EMISchedule from "../EMI/EMISchedule";
-import ApplyLoan from "./ApplyLoan"; // ✅ NEW: Import ApplyLoan
-
+import ApplyLoan from "./ApplyLoan";
+import ChatBot from "./ChatBot"; // ✅ Import chatbot
+ 
 const STATUS_COLORS = {
   PENDING: "#fbbf24",
   REVIEWED: "#3b82f6",
   APPROVED: "#22c55e",
   REJECTED: "#ef4444",
 };
-
+ 
 const navLinks = [
   { label: "Dashboard", icon: <HomeIcon className="w-5 h-5" /> },
   { label: "Apply Loan", icon: <PlusCircleIcon className="w-5 h-5" /> },
   { label: "Loan Status", icon: <ClipboardListIcon className="w-5 h-5" /> },
-  { label: "EMI Schedule", icon: <CalendarIcon className="w-5 h-5" /> }
-
+  { label: "EMI Schedule", icon: <CalendarIcon className="w-5 h-5" /> },
 ];
-
+ 
 const UserDashboard = () => {
   const navigate = useNavigate();
   let userName = localStorage.getItem("userName") || "User";
   if (userName.length > 0) {
     userName = userName.charAt(0).toUpperCase() + userName.slice(1);
   }
-
+ 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const [selectedTab, setSelectedTab] = useState("Dashboard");
-
+ 
   const [loans, setLoans] = useState([]);
   const [loadingLoans, setLoadingLoans] = useState(true);
-
+ 
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -52,7 +52,7 @@ const UserDashboard = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
+ 
   useEffect(() => {
     const fetchLoans = async () => {
       try {
@@ -72,8 +72,7 @@ const UserDashboard = () => {
     };
     fetchLoans();
   }, []);
-
-
+ 
   const statusCounts = ["PENDING", "REVIEWED", "APPROVED", "REJECTED"].map(
     (status) => ({
       name: status,
@@ -81,8 +80,10 @@ const UserDashboard = () => {
       color: STATUS_COLORS[status],
     })
   );
-
-
+ // Progress Bar calculation (logarithmic scaling)
+  const loanCount = loans.length;
+  const progress = loanCount > 0 ? Math.min((Math.log10(loanCount + 1) / 2) * 100, 100) : 0;
+  // log10(1)=0, log10(10)=1, log10(100)=2 → scaled to 0–100%
   const renderContent = () => {
     switch (selectedTab) {
       case "Dashboard":
@@ -97,6 +98,26 @@ const UserDashboard = () => {
               </p>
             </section>
 
+            {/* Loan History Progress Bar */}
+<section className="mt-8 bg-white p-6 rounded-xl shadow">
+  <h3 className="text-xl font-semibold text-gray-700 mb-4">
+    Loan History Progress
+  </h3>
+  <div className="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
+    <div
+      className="h-6 rounded-full bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-500 animate-pulse transition-all duration-700 ease-out"
+      style={{
+        width: `${Math.min(100, Math.log(loans.length + 1) * 20)}%`,
+      }}
+    />
+  </div>
+  <p className="text-sm text-gray-600 mt-2">
+    You have applied <span className="font-bold">{loans.length}</span> loan
+    {loans.length !== 1 && "s"} so far.
+  </p>
+</section>
+ 
+ 
             {/* Summary cards */}
             <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
               {loadingLoans ? (
@@ -122,15 +143,12 @@ const UserDashboard = () => {
           </>
         );
       case "Apply Loan":
-        return <ApplyLoan />; // ✅ NEW: Load ApplyLoan tab
+        return <ApplyLoan />;
       case "Loan Status":
-
         return <LoanStatus />;
       case "EMI Schedule":
         return <EMISchedule />;
-
-        return <LoanStatus loans={loans} />;
-
+ 
       default:
         return (
           <div className="text-gray-600 mt-4">
@@ -139,20 +157,18 @@ const UserDashboard = () => {
         );
     }
   };
-
-
+ 
   const handleLogout = () => {
     localStorage.clear();
     navigate("/login");
   };
-
-
+ 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-gray-50 relative">
       {/* Navbar */}
       <nav className="flex items-center justify-between px-8 py-4 bg-white shadow-md sticky top-0 z-50">
         <span className="text-2xl font-extrabold text-blue-700 tracking-wide">
-          LoanMS
+          Lendly
         </span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button
@@ -189,7 +205,7 @@ const UserDashboard = () => {
           )}
         </div>
       </nav>
-
+ 
       {/* Sidebar + Main Content */}
       <div className="flex flex-1 min-h-0">
         <aside className="hidden md:flex flex-col w-60 bg-white border-r shadow-sm py-8 px-4 sticky top-16 h-[calc(100vh-4rem)]">
@@ -210,13 +226,19 @@ const UserDashboard = () => {
             ))}
           </nav>
         </aside>
-
+ 
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           {renderContent()}
         </main>
       </div>
+ 
+      {/* ✅ Floating Chatbot */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <ChatBot />
+      </div>
     </div>
   );
 };
-
+ 
 export default UserDashboard;
+ 

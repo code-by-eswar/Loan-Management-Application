@@ -31,7 +31,7 @@ function App() {
 
           {/* Protected Routes */}
           <Route
-            path="/userdashboard"
+            path="/userdashboard/:section?"
             element={
               <PrivateRoute allowedRoles={["BORROWER"]}>
                 <UserDashboard />
@@ -39,7 +39,7 @@ function App() {
             }
           />
           <Route
-            path="/loanofficerdashboard"
+            path="/loanofficerdashboard/:section?"
             element={
               <PrivateRoute allowedRoles={["OFFICER"]}>
                 <LoanOfficerDashboard />
@@ -47,7 +47,7 @@ function App() {
             }
           />
           <Route
-            path="/admindashboard"
+            path="/admindashboard/:section?"
             element={
               <PrivateRoute allowedRoles={["ADMIN"]}>
                 <AdminDashboard />

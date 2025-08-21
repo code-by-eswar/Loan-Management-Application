@@ -63,7 +63,7 @@ const AdminLoanManager = () => {
 
   const fetchLoanProducts = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/api/admin/loan-products", {
+      const res = await axios.get("http://localhost:8080/api/admin/loan-products/all", {
         headers: { Authorization: `Bearer ${token}` },
       });
       setLoanProducts(res.data);

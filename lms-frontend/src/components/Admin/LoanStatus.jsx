@@ -5,7 +5,7 @@ import {
   PieChart, Pie, Cell, Tooltip, Legend,
   BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from "recharts";
- 
+
 export default function LoanStatus() {
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,17 +13,13 @@ export default function LoanStatus() {
   const [filterUserId, setFilterUserId] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filteredLoans, setFilteredLoans] = useState([]);
- 
+
   const token = localStorage.getItem("token");
- 
-  const axiosConfig = {
-    headers: { Authorization: `Bearer ${token}` },
-  };
- 
+  const axiosConfig = { headers: { Authorization: `Bearer ${token}` } };
   const BASE_URL = "http://localhost:8080/api/admin";
- 
+
   useEffect(() => { fetchLoans(); }, []);
- 
+
   useEffect(() => {
     setFilteredLoans(
       loans.filter((loan) => {
@@ -37,24 +33,21 @@ export default function LoanStatus() {
       })
     );
   }, [loans, filterUserId, filterStatus]);
- 
+
   const fetchLoans = async () => {
     try {
       const res = await axios.get(`${BASE_URL}/loans`, axiosConfig);
       setLoans(res.data);
     } catch (err) {
       console.error("Error fetching loans:", err);
-      setToast({ show: true, msg: "Failed to load loans.", ok: false });
+      showToast("Failed to load loans.", false);
     } finally {
       setLoading(false);
     }
   };
- 
+
   const handleApprove = async (id, status) => {
-    if (status === "PENDING") {
-      showToast("Loan hasn't been reviewed by officer yet.", false);
-      return;
-    }
+    if (status === "PENDING") return showToast("Loan hasn't been reviewed yet.", false);
     try {
       const res = await axios.put(`${BASE_URL}/approve/${id}`, {}, axiosConfig);
       showToast(res.data, true);
@@ -63,33 +56,30 @@ export default function LoanStatus() {
       showToast(err.response?.data || "Approve failed", false);
     }
   };
- 
+
   const handleReject = async (id, status) => {
-    if (status === "PENDING") {
-      showToast("Loan hasn't been reviewed by officer yet.", false);
-      return;
-    }
+    if (status === "PENDING") return showToast("Loan hasn't been reviewed yet.", false);
     try {
       const res = await axios.put(`${BASE_URL}/reject/${id}`, {}, axiosConfig);
-      showToast(res.data, true);
+      showToast(res.data, false);
       fetchLoans();
     } catch (err) {
       showToast(err.response?.data || "Reject failed", false);
     }
   };
- 
+
   const showToast = (msg, ok) => {
     setToast({ show: true, msg, ok });
     setTimeout(() => setToast({ show: false, msg: "", ok }), 3000);
   };
- 
+
   // Dashboard summary
   const total = loans.length;
   const approved = loans.filter(l => l.status === "APPROVED").length;
   const rejected = loans.filter(l => l.status === "REJECTED").length;
   const pending = loans.filter(l => l.status === "PENDING").length;
   const reviewed = loans.filter(l => l.status === "REVIEWED").length;
- 
+
   // Pie chart data
   const pieData = [
     { name: "Approved", value: approved },
@@ -97,28 +87,18 @@ export default function LoanStatus() {
     { name: "Reviewed", value: reviewed },
     { name: "Rejected", value: rejected },
   ];
-  const COLORS = ["#22c55e", "#fdfd19ff", "#3b82f6", "#ef4444"];
- 
-  // Monthly chart data (dummy until backend provides monthly counts)
-  const monthlyData = [
-    { month: "Jan", total: 0 },
-    { month: "Feb", total: 0 },
-    { month: "Mar", total: 0 },
-    { month: "Apr", total: 0 },
-    { month: "May", total: 0 },
-    { month: "Jun", total: 0 },
-    { month: "Jul", total: 0 },
-    { month: "Aug", total: 0 },
-    { month: "Sep", total: 0 },
-    { month: "Oct", total: 0 },
-    { month: "Nov", total: 0 },
-    { month: "Dec", total: 0 },
-  ];
+  const COLORS = ["#22c55e", "#facc15", "#3b82f6", "#ef4444"];
+
+  // Monthly chart data (all months included)
+  const monthlyData = Array.from({ length: 12 }, (_, i) => ({
+    month: new Date(0, i).toLocaleString('default', { month: 'short' }),
+    total: 0
+  }));
   loans.forEach(loan => {
     const month = new Date(loan.createdAt || loan.date || new Date()).getMonth();
     monthlyData[month].total += 1;
   });
- 
+
   // Download CSV
   const handleDownload = () => {
     const headers = ["ID", "User", "Product", "Amount", "Purpose", "Officer", "Officer Remark", "Status"];
@@ -143,58 +123,72 @@ export default function LoanStatus() {
     a.click();
     URL.revokeObjectURL(url);
   };
- 
+  const maxTotal = Math.max(...monthlyData.map(d => d.total));
+const niceMax = Math.ceil(maxTotal / 5) * 5;
   return (
     <>
-      <h2 className="text-xl font-bold text-blue-800 mb-3 tracking-tight">Loan Applications</h2>
- 
-      {/* Dashboard Section */}
-      <div className="bg-white p-4 rounded shadow mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <h3 className="font-bold text-sm mb-2">Loan Status Distribution</h3>
-          <PieChart width={300} height={300}>
-            <Pie
-              data={pieData}
-              cx="50%"
-              cy="50%"
-              outerRadius={80}
-              fill="#8884d8"
-              dataKey="value"
-              label
-            >
-              {pieData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip />
-            <Legend />
-          </PieChart>
-        </div>
- 
-        <div>
-          <h3 className="font-bold text-sm mb-2">Monthly Loan Applications</h3>
-          <BarChart width={400} height={200} data={monthlyData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis allowDecimals={false} />
-            <Tooltip />
-            <Legend />
-            <Bar dataKey="total" fill="#3b82f6" />
-          </BarChart>
-        </div>
-      </div>
- 
+      <h2 className="text-xl font-bold text-blue-800 mb-3 tracking-tight text-center">Loan Applications</h2>
+
+      {/* Dashboard Section (stacked vertically) */}
+      <div className="bg-white p-4 rounded shadow mb-4 flex flex-wrap justify-center gap-20">
+
+  {/* Pie Chart */}
+  <div className="flex flex-col items-center min-w-[350px]">
+  <h3 className="font-bold text-sm mb-2">Loan Status Distribution</h3>
+  <PieChart width={350} height={250}>
+    <Pie
+      data={pieData}
+      cx="50%"
+      cy="50%"
+      outerRadius={80}
+      dataKey="value"
+      label
+    >
+      {pieData.map((entry, index) => (
+        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+      ))}
+    </Pie>
+    <Tooltip />
+    <Legend
+      layout="horizontal"
+      verticalAlign="bottom"
+      align="center"
+      iconType="circle"
+      wrapperStyle={{ fontSize: '12px', marginTop: '10px', marginLeft: '1px' }}
+    />
+  </PieChart>
+</div>
+
+  {/* Bar Chart */}
+  <div className="flex flex-col items-center min-w-[350px]">
+    <h3 className="font-bold text-sm mb-2">Monthly Loan Applications</h3>
+    <BarChart width={350} height={250} data={monthlyData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+      <CartesianGrid strokeDasharray="3 3" />
+      <XAxis dataKey="month" />
+      <YAxis
+  type="number"
+  domain={[0, niceMax]}
+  tickCount={niceMax / 5 + 1}
+/>
+      <Tooltip />
+      <Legend wrapperStyle={{ fontSize: '12px' }} />
+      <Bar dataKey="total" fill="#3b82f6" barSize={25} />
+    </BarChart>
+  </div>
+
+</div>
+
       {/* Summary Badges */}
-      <div className="flex flex-wrap gap-2 mb-4 text-xs">
+      <div className="flex flex-wrap gap-2 mb-4 text-xs justify-center">
         <span className="bg-white border rounded px-2 py-1 text-blue-700">Total: {total}</span>
         <span className="bg-green-100 border border-green-200 rounded px-2 py-1 text-green-700">Approved: {approved}</span>
         <span className="bg-yellow-100 border border-yellow-200 rounded px-2 py-1 text-yellow-700">Pending: {pending}</span>
         <span className="bg-blue-100 border border-blue-200 rounded px-2 py-1 text-blue-700">Reviewed: {reviewed}</span>
         <span className="bg-red-100 border border-red-200 rounded px-2 py-1 text-red-700">Rejected: {rejected}</span>
       </div>
- 
+
       {/* Filters */}
-      <div className="flex flex-col md:flex-row items-center gap-2 mb-3">
+      <div className="flex flex-col md:flex-row items-center gap-2 mb-3 justify-center">
         <div className="flex items-center bg-white rounded shadow px-2 py-1 w-full md:w-1/4">
           <FiSearch className="text-blue-500 mr-2" />
           <input
@@ -223,7 +217,7 @@ export default function LoanStatus() {
           <FiDownload /> Download CSV
         </button>
       </div>
- 
+
       {/* Toast Notification */}
       {toast.show && (
         <div
@@ -233,9 +227,9 @@ export default function LoanStatus() {
           {toast.msg}
         </div>
       )}
- 
+
       {/* Loan Table */}
-      <div className="bg-white rounded shadow p-2">
+      <div className="bg-white rounded shadow p-2 overflow-x-auto">
         {loading ? (
           <div className="flex items-center justify-center h-20">
             <svg className="animate-spin h-6 w-6 text-blue-600 mr-2" fill="none" viewBox="0 0 24 24">
@@ -247,65 +241,62 @@ export default function LoanStatus() {
         ) : filteredLoans.length === 0 ? (
           <p className="text-gray-500 text-center py-4 text-xs">No loan applications found.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead>
-                <tr className="bg-blue-100 text-blue-800">
-                  <th className="p-2 rounded-l">ID</th>
-                  <th className="p-2">Applicant</th>
-                  <th className="p-2">Product</th>
-                  <th className="p-2">Amount</th>
-                  <th className="p-2">Purpose</th>
-                  <th className="p-2">Officer</th>
-                  <th className="p-2">Officer Remark</th>
-                  <th className="p-2">Status</th>
-                  <th className="p-2 rounded-r">Action</th>
+          <table className="min-w-full text-xs">
+            <thead>
+              <tr className="bg-blue-100 text-blue-800">
+                <th className="p-2 rounded-l">ID</th>
+                <th className="p-2">Applicant</th>
+                <th className="p-2">Product</th>
+                <th className="p-2">Amount</th>
+                <th className="p-2">Purpose</th>
+                <th className="p-2">Officer</th>
+                <th className="p-2">Officer Remark</th>
+                <th className="p-2">Status</th>
+                <th className="p-2 rounded-r">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredLoans.map((loan) => (
+                <tr key={loan.id} className="text-center bg-white hover:bg-blue-50">
+                  <td className="p-2 font-semibold text-blue-700">{loan.id}</td>
+                  <td className="p-2">{loan.applicantName || loan.user?.name || "N/A"}</td>
+                  <td className="p-2">{loan.product?.name || "N/A"}</td>
+                  <td className="p-2">₹{loan.amount}</td>
+                  <td className="p-2">{loan.purpose || loan.reason || "N/A"}</td>
+                  <td className="p-2">{loan.reviewedBy?.name || "—"}</td>
+                  <td className="p-2 break-words max-w-[150px]">{loan.officerRemark || "—"}</td>
+                  <td className="p-2">
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold
+                      ${loan.status === "APPROVED" ? "bg-green-100 text-green-700" :
+                        loan.status === "REJECTED" ? "bg-red-100 text-red-700" :
+                        loan.status === "REVIEWED" ? "bg-blue-100 text-blue-700" :
+                        "bg-yellow-100 text-yellow-700 animate-pulse"}`}>
+                      {loan.status}
+                    </span>
+                  </td>
+                  <td className="p-2 space-x-1">
+                    <button
+                      onClick={() => handleApprove(loan.id, loan.status)}
+                      disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
+                      className="bg-green-500 text-white px-2 py-1 rounded shadow hover:bg-green-600 transition disabled:opacity-50 text-xs"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => handleReject(loan.id, loan.status)}
+                      disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
+                      className="bg-red-500 text-white px-2 py-1 rounded shadow hover:bg-red-600 transition disabled:opacity-50 text-xs"
+                    >
+                      Reject
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {filteredLoans.map((loan) => (
-                  <tr key={loan.id} className="text-center bg-white hover:bg-blue-50">
-                    <td className="p-2 font-semibold text-blue-700">{loan.id}</td>
-                    <td className="p-2">{loan.applicantName || loan.user?.name || "N/A"}</td>
-                    <td className="p-2">{loan.product?.name || "N/A"}</td>
-                    <td className="p-2">₹{loan.amount}</td>
-                    <td className="p-2">{loan.purpose || loan.reason || "N/A"}</td>
-                    <td className="p-2">{loan.reviewedBy?.name || "—"}</td>
-                    <td className="p-2 break-words max-w-[150px]">{loan.officerRemark || "—"}</td>
-                    <td className="p-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold
-                        ${loan.status === "APPROVED" ? "bg-green-100 text-green-700" :
-                          loan.status === "REJECTED" ? "bg-red-100 text-red-700" :
-                          loan.status === "REVIEWED" ? "bg-blue-100 text-blue-700" :
-                          "bg-yellow-100 text-yellow-700 animate-pulse"}`}>
-                        {loan.status}
-                      </span>
-                    </td>
-                    <td className="p-2 space-x-1">
-                      <button
-                        onClick={() => handleApprove(loan.id, loan.status)}
-                        disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
-                        className="bg-green-500 text-white px-2 py-1 rounded shadow hover:bg-green-600 transition disabled:opacity-50 text-xs"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => handleReject(loan.id, loan.status)}
-                        disabled={loan.status !== "REVIEWED" && loan.status !== "PENDING"}
-                        className="bg-red-500 text-white px-2 py-1 rounded shadow hover:bg-red-600 transition disabled:opacity-50 text-xs"
-                      >
-                        Reject
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
- 
-      {/* Animations */}
+
       <style>
         {`
         @keyframes slide-in {
@@ -318,5 +309,3 @@ export default function LoanStatus() {
     </>
   );
 }
- 
- 

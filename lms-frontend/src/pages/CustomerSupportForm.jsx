@@ -49,6 +49,9 @@ export default function CustomerSupportForm() {
       await axios.post("http://localhost:8080/api/support/submit", form);
       notify(true, "We’ll get back to you. Your response is recorded.");
       setForm({ name: "", mobile: "", email: "", query: "" });
+      setTimeout(() => {
+        navigate("/");
+      }, 1500); // Redirect after 1.5 seconds
     } catch (error) {
       notify(false, "Submission failed. Please try again.");
       console.error("API Error:", error);

@@ -1,5 +1,8 @@
+import Lottie from "lottie-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import benefitsAnim from "../assets/Benefits.json";
+import { Typewriter } from 'react-simple-typewriter';
 
 /* ---- Loan products config ---- */
 const PRODUCTS = {
@@ -70,6 +73,7 @@ const Home = () => {
   /* ---- Selection & inputs (text) ---- */
   const [selectedKey, setSelectedKey] = useState(null);
   const selected = selectedKey ? PRODUCTS[selectedKey] : null;
+  const [showCursor, setShowCursor] = useState(true);
 
   // Keep raw strings so the user can clear while typing
   const [amountStr, setAmountStr] = useState("");
@@ -113,7 +117,7 @@ const Home = () => {
       {/* Navbar */}
       <nav className="flex items-center justify-between px-6 py-4 bg-white shadow-md">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold text-blue-700">LoanMS</span>
+          <span className="text-xl font-bold text-blue-700">Lendly</span>
         </div>
         <div className="flex gap-6">
           <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium mt-2">
@@ -131,12 +135,29 @@ const Home = () => {
         </div>
       </nav>
 
+      
       {/* Hero Section */}
       <section className="flex flex-col md:flex-row items-center justify-between px-6 py-12 md:py-20 bg-gradient-to-r from-blue-100 to-indigo-100">
         <div className="max-w-xl mb-8 md:mb-0">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-blue-800 mb-6">
-            Manage Your Loans Effortlessly
-          </h1>
+          <h1
+            style={{
+              fontSize: '3rem',     // big font
+              color: '#2563EB',     // custom color (blue example)
+              fontWeight: 'bold',
+            }}
+          >
+            <Typewriter
+            words={['Manage your Loans Effortlessly']}
+            loop={1}
+            cursor={showCursor}
+            cursorStyle=" "
+            typeSpeed={100}
+            deleteSpeed={0}
+            delaySpeed={1500}
+            onDone={() => setShowCursor(false)}
+          />
+        </h1>
+ 
           <p className="text-lg text-gray-700 mb-8">
             A modern platform to apply for loans, track your EMIs, and access your account securely—all in one place.
           </p>
@@ -154,6 +175,15 @@ const Home = () => {
               Login
             </Link>
           </div>
+        </div>
+        {/* Animation beside the text */}
+        <div className="w-full md:w-1/2 flex justify-center items-center">
+          <Lottie
+            animationData={benefitsAnim}
+            loop
+            autoplay
+            style={{ height: 320, width: 320 }}
+          />
         </div>
       </section>
 
@@ -239,141 +269,138 @@ const Home = () => {
             {selected ? `${selected.label} Calculator` : "Choose a loan to see calculator"}
           </h2>
 
-          {selected ? (
-            <>
-              {/* Summary cards */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-xl p-4 shadow">
-                  <div className="text-slate-500 text-sm">Min Amount</div>
-                  <div className="text-lg font-semibold">{inr.format(selected.min)}</div>
-                </div>
-                <div className="bg-white rounded-xl p-4 shadow">
-                  <div className="text-slate-500 text-sm">Max Amount</div>
-                  <div className="text-lg font-semibold">{inr.format(selected.max)}</div>
-                </div>
-                <div className="bg-white rounded-xl p-4 shadow">
-                  <div className="text-slate-500 text-sm">Interest Rate</div>
-                  <div className="text-lg font-semibold">{selected.annualRate}% p.a. (fixed)</div>
-                </div>
-                <div className="bg-white rounded-xl p-4 shadow">
-                  <div className="text-slate-500 text-sm">Tenure Range</div>
-                  <div className="text-lg font-semibold">
-                    {selected.tenureMin}–{selected.tenureMax} months
-                  </div>
-                </div>
-              </div>
-
-              {/* Inputs + Results */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Inputs */}
-                <div className="bg-white rounded-2xl p-6 shadow">
-                  <h3 className="text-xl font-semibold text-slate-800 mb-4">Enter Details</h3>
-
-                  {/* Amount (text) */}
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Loan Amount</label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      className="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500"
-                      placeholder={inr.format(selected.min)}
-                      value={amountStr}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "");
-                        setAmountStr(digits);
-                      }}
-                      onBlur={() => {
-                        if (amountStr.trim() === "") return;
-                        const clamped = Math.min(Math.max(amount, selected.min), selected.max);
-                        setAmountStr(String(clamped));
-                      }}
-                      aria-label="Loan amount"
-                    />
-                    <span className="text-xs text-slate-600 whitespace-nowrap">
-                      {inr.format(selected.min)} – {inr.format(selected.max)}
-                    </span>
-                  </div>
-                  {amount !== 0 && (amount < selected.min || amount > selected.max) && (
-                    <p className="mt-1 text-xs text-red-600">
-                      Enter between {inr.format(selected.min)} and {inr.format(selected.max)}.
-                    </p>
-                  )}
-
-                  {/* Tenure (text) */}
-                  <label className="block text-sm font-medium text-slate-700 mt-4 mb-1">Tenure (months)</label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      className="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500"
-                      placeholder={String(selected.tenureMin)}
-                      value={tenureStr}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "");
-                        setTenureStr(digits);
-                      }}
-                      onBlur={() => {
-                        if (tenureStr.trim() === "") return;
-                        const clamped = Math.min(Math.max(tenure, selected.tenureMin), selected.tenureMax);
-                        setTenureStr(String(clamped));
-                      }}
-                      aria-label="Tenure in months"
-                    />
-                    <span className="text-xs text-slate-600 whitespace-nowrap">
-                      {selected.tenureMin} – {selected.tenureMax} months
-                    </span>
-                  </div>
-                  {tenure !== 0 && (tenure < selected.tenureMin || tenure > selected.tenureMax) && (
-                    <p className="mt-1 text-xs text-red-600">
-                      Enter between {selected.tenureMin} and {selected.tenureMax} months.
-                    </p>
-                  )}
-                </div>
-
-                {/* Results */}
-                <div className="bg-white rounded-2xl p-6 shadow">
-                  <h3 className="text-xl font-semibold text-slate-800 mb-4">Your Repayment</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="rounded-xl bg-emerald-50 p-4">
-                      <div className="text-sm text-emerald-700">Monthly EMI</div>
-                      <div className="text-2xl font-bold text-emerald-900 mt-1">
-                        {inr.format(Math.round(emi))}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-blue-50 p-4">
-                      <div className="text-sm text-blue-700">Total Interest</div>
-                      <div className="text-2xl font-bold text-blue-900 mt-1">
-                        {inr.format(Math.round(totalInterest))}
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-indigo-50 p-4">
-                      <div className="text-sm text-indigo-700">Total Payable</div>
-                      <div className="text-2xl font-bold text-indigo-900 mt-1">
-                        {inr.format(Math.round(totalPayable))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 text-sm text-slate-600">
-                    Estimate based on fixed annual rate of{" "}
-                    <span className="font-medium">{selected.annualRate}%</span>. Actual approval, rate, and charges may vary.
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="bg-white rounded-xl p-6 shadow text-slate-600">
-              Select a loan type above to view the calculator.
+    {selected ? (
+      <>
+        {/* Summary cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div className="bg-white rounded-xl p-4 shadow">
+            <div className="text-slate-500 text-sm">Min Amount</div>
+            <div className="text-lg font-semibold">{inr.format(selected.min)}</div>
+          </div>
+          <div className="bg-white rounded-xl p-4 shadow">
+            <div className="text-slate-500 text-sm">Max Amount</div>
+            <div className="text-lg font-semibold">{inr.format(selected.max)}</div>
+          </div>
+          <div className="bg-white rounded-xl p-4 shadow">
+            <div className="text-slate-500 text-sm">Interest Rate</div>
+            <div className="text-lg font-semibold">{selected.annualRate}% p.a. (fixed)</div>
+          </div>
+          <div className="bg-white rounded-xl p-4 shadow">
+            <div className="text-slate-500 text-sm">Tenure Range</div>
+            <div className="text-lg font-semibold">
+              {selected.tenureMin}–{selected.tenureMax} months
             </div>
-          )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Inputs as Sliders */}
+          <div className="bg-white rounded-2xl p-6 shadow">
+            <h3 className="text-xl font-semibold text-slate-800 mb-4">Adjust Your Loan</h3>
+
+            {/* Loan Amount */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Loan Amount: {inr.format(amount)}
+              </label>
+              <input
+                type="range"
+                min={selected.min}
+                max={selected.max}
+                value={amount}
+                onChange={(e) => setAmountStr(e.target.value)}
+                className="w-full h-3 bg-blue-100 rounded-lg accent-blue-600 cursor-pointer"
+              />
+              <div className="flex justify-between text-xs text-slate-500 mt-1">
+                <span>{inr.format(selected.min)}</span>
+                <span>{inr.format(selected.max)}</span>
+              </div>
+            </div>
+
+            {/* Tenure */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Tenure: {tenure} months
+              </label>
+              <input
+                type="range"
+                min={selected.tenureMin}
+                max={selected.tenureMax}
+                value={tenure}
+                onChange={(e) => setTenureStr(e.target.value)}
+                className="w-full h-3 bg-blue-100 rounded-lg accent-blue-600 cursor-pointer"
+              />
+              <div className="flex justify-between text-xs text-slate-500 mt-1">
+                <span>{selected.tenureMin}</span>
+                <span>{selected.tenureMax}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Results */}
+          <div className="bg-white rounded-2xl p-6 shadow">
+            <h3 className="text-xl font-semibold text-slate-800 mb-4">Your Repayment</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-xl bg-emerald-50 p-4 text-center">
+                <div className="text-sm text-emerald-700">Monthly EMI</div>
+                <div className="text-2xl font-bold text-emerald-900 mt-1">{inr.format(Math.round(emi))}</div>
+              </div>
+              <div className="rounded-xl bg-blue-50 p-4 text-center">
+                <div className="text-sm text-blue-700">Total Interest</div>
+                <div className="text-2xl font-bold text-blue-900 mt-1">{inr.format(Math.round(totalInterest))}</div>
+              </div>
+              <div className="rounded-xl bg-indigo-50 p-4 text-center">
+                <div className="text-sm text-indigo-700">Total Payable</div>
+                <div className="text-2xl font-bold text-indigo-900 mt-1">{inr.format(Math.round(totalPayable))}</div>
+              </div>
+            </div>
+            <div className="mt-6 text-sm text-slate-600">
+              Estimate based on fixed annual rate of <span className="font-medium">{selected.annualRate}%</span>.
+              Actual approval, rate, and charges may vary.
+            </div>
+          </div>
+        </div>
+      </>
+    ) : (
+      <div className="bg-white rounded-xl p-6 shadow text-slate-600">
+        Select a loan type above to view the calculator.
+      </div>
+    )}
+  </div>
+</section>
+
+{/* FAQ Section */}
+      <section className="px-6 py-12 bg-white border-t">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-6 text-center">Frequently Asked Questions</h2>
+          <div className="space-y-6">
+            <div className="bg-blue-50 rounded-lg p-6 shadow">
+              <h3 className="text-lg font-bold mb-2">How to apply for loan?</h3>
+              <p className="text-gray-600">Register or log in, go to 'Apply Loans', fill in your details, and submit the form. Our team will review your application and update you on the status.</p>
+            </div>
+            <div className="bg-blue-50 rounded-lg p-6 shadow">
+              <h3 className="text-lg font-bold mb-2">How is my EMI calculated?</h3>
+              <p className="text-gray-600">EMI (Equated Monthly Installment) is calculated based on your loan amount, interest rate, and tenure. The calculator on this page gives an estimate.</p>
+            </div>
+            <div className="bg-blue-50 rounded-lg p-6 shadow">
+              <h3 className="text-lg font-bold mb-2">Can I apply for multiple loans at the same time?</h3>
+              <p className="text-gray-600">Yes, you can apply for multiple loans, but approvals depend on eligibility, income, and credit history.</p>
+            </div>
+            <div className="bg-blue-50 rounded-lg p-6 shadow">
+              <h3 className="text-lg font-bold mb-2">Is my data secure?</h3>
+              <p className="text-gray-600">Absolutely. We use industry-standard security measures to protect your personal and financial information.</p>
+            </div>
+            <div className="bg-blue-50 rounded-lg p-6 shadow">
+              <h3 className="text-lg font-bold mb-2">Can I track my loan status online?</h3>
+              <p className="text-gray-600">Yes, once your application is submitted, you can track approval status and EMI schedule from your dashboard.</p>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="bg-white border-t mt-auto py-6 px-6 text-center text-gray-600">
-        Contact: support@loanms.com | &copy; {new Date().getFullYear()} LoanMS
+        Contact: yasaswinikolluri28@gmail.com | &copy; {new Date().getFullYear()} LoanMS
       </footer>
     </div>
   );

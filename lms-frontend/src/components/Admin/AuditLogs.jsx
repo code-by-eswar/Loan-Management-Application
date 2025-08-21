@@ -50,10 +50,10 @@ const AuditLogs = () => {
     const matchAction =
       filterAction === "ALL" ? true : log.action === filterAction;
     const matchUserId = filterUserId
-      ? log.userId?.toString().includes(filterUserId)
+      ? log.userId?.toString() === filterUserId
       : true;
     const matchLoanId = filterLoanId
-      ? log.loanId?.toString().includes(filterLoanId)
+      ? log.loanId?.toString() === filterLoanId
       : true;
     return matchAction && matchUserId && matchLoanId;
   });
@@ -66,30 +66,63 @@ const AuditLogs = () => {
       value: logs.filter((log) => log.action === action).length,
     }));
 
+    const downloadCSV = () => {
+    if (!filteredLogs.length) return;
+
+    const headers = ["ID", "Action", "Notes", "Timestamp", "Loan ID", "User ID"];
+    const rows = filteredLogs.map((log) => [
+      `"${log.id}"`,
+      `"${log.action}"`,
+      `"${log.notes || ""}"`,
+      `"${new Date(log.timestamp).toLocaleString()}"`,
+      `"${log.loanId || ""}"`,
+      `"${log.userId || ""}"`,
+    ]);
+
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers, ...rows].map((e) => e.join(",")).join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "audit_logs.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+
   return (
-    <div className="p-6 max-w-4xl mx-auto font-sans">
-      <h2 className="text-2xl font-bold mb-6 text-center">Audit Logs</h2>
+   <div className="p-6 max-w-4xl mx-auto font-sans">
+  <h2 className="text-2xl font-bold mb-8 text-center">Audit Logs</h2>
 
-      {/* Pie chart with fixed width/height like example */}
-      <div className="max-w-xs mb-6 mx-auto">
-        <PieChart width={300} height={300}>
-          <Pie
-            data={actionCounts}
-            cx="50%"
-            cy="50%"
-            outerRadius={80}
-            dataKey="value"
-            label
-          >
-            {actionCounts.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={ACTION_COLORS[entry.name]} />
-            ))}
-          </Pie>
-          <Tooltip />
-          <Legend />
-        </PieChart>
-      </div>
-
+  {/* Centered Pie Chart with single-line Legend */}
+  <div className="flex justify-center mb-6">
+    <PieChart width={500} height={300}>
+      <Pie
+        data={actionCounts}
+        cx="50%"
+        cy="50%"
+        outerRadius={100}   // slightly bigger for better visual
+        dataKey="value"
+        label
+      >
+        {actionCounts.map((entry, index) => (
+          <Cell key={`cell-${index}`} fill={ACTION_COLORS[entry.name]} />
+        ))}
+      </Pie>
+      <Tooltip />
+      <Legend
+        layout="horizontal"   // horizontal layout
+        verticalAlign="bottom" // place legend below pie chart
+        align="center"         // center legend
+        iconSize={12}
+        wrapperStyle={{ marginTop: 10 }}
+      />
+    </PieChart>
+  </div>
+,
       {/* Filter Buttons */}
       <div className="mb-6 flex flex-wrap justify-center gap-3">
         {allActions.map((action) => (
@@ -112,36 +145,42 @@ const AuditLogs = () => {
         ))}
       </div>
 
-      {/* Filters inputs */}
-      <div className="mb-8 flex flex-wrap justify-center gap-6">
-        <div className="flex items-center gap-2">
-          <label htmlFor="filterUserId" className="font-semibold">
-            Filter by User ID:
-          </label>
-          <input
-            id="filterUserId"
-            type="text"
-            value={filterUserId}
-            onChange={(e) => setFilterUserId(e.target.value)}
-            placeholder="Enter user ID"
-            className="border border-gray-300 rounded px-3 py-1 w-32 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="filterLoanId" className="font-semibold">
-            Filter by Loan ID:
-          </label>
-          <input
-            id="filterLoanId"
-            type="text"
-            value={filterLoanId}
-            onChange={(e) => setFilterLoanId(e.target.value)}
-            placeholder="Enter loan ID"
-            className="border border-gray-300 rounded px-3 py-1 w-32 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          />
-        </div>
-      </div>
+     <div className="mb-8 flex flex-wrap justify-center items-center gap-6">
+  <div className="flex items-center gap-2">
+    <label htmlFor="filterUserId" className="font-semibold">
+      Filter by User ID:
+    </label>
+    <input
+      id="filterUserId"
+      type="text"
+      value={filterUserId}
+      onChange={(e) => setFilterUserId(e.target.value)}
+      placeholder="Enter user ID"
+      className="border border-gray-300 rounded px-3 py-1 w-32 focus:outline-none focus:ring-2 focus:ring-blue-400"
+    />
+  </div>
 
+  <div className="flex items-center gap-2">
+    <label htmlFor="filterLoanId" className="font-semibold">
+      Filter by Loan ID:
+    </label>
+    <input
+      id="filterLoanId"
+      type="text"
+      value={filterLoanId}
+      onChange={(e) => setFilterLoanId(e.target.value)}
+      placeholder="Enter loan ID"
+      className="border border-gray-300 rounded px-3 py-1 w-32 focus:outline-none focus:ring-2 focus:ring-blue-400"
+    />
+  </div>
+
+  <button
+    onClick={downloadCSV}
+    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+  >
+    Download CSV
+  </button>
+</div>
       {/* Loading & Error */}
       {loading && (
         <p className="text-center text-gray-600">Loading audit logs...</p>
