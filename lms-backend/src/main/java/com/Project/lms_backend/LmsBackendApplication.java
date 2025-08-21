@@ -7,7 +7,7 @@ import io.github.cdimascio.dotenv.Dotenv;
  
 @SpringBootApplication
 public class LmsBackendApplication {
- 
+
   public static void main(String[] args) {
     // Load .env variables and set them as System properties
     Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();

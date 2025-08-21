@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/users")
-@CrossOrigin(origins = "http://localhost:3000") // Adjust for production
+@CrossOrigin 
 public class AdminUserController {
 
     @Autowired

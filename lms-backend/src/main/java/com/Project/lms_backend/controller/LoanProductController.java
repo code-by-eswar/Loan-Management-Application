@@ -48,16 +48,5 @@ public class LoanProductController {
         loanProductService.deleteProduct(id);
         return "Loan product deleted successfully.";
     }
- 
-    // ✅ (Optional) Add product directly with entity (used only for internal/testing)
-    @PostMapping("/create")
-    public LoanProduct createLoanProduct(@RequestBody LoanProduct loanProduct) {
-        return loanProductRepository.save(loanProduct);
-    }
- 
-    // ✅ Get all loan products directly from DB (for frontend use, like borrower view)
-    @GetMapping
-    public List<LoanProduct> getAllLoanProducts() {
-        return loanProductRepository.findAll();
-    }
+
 }
