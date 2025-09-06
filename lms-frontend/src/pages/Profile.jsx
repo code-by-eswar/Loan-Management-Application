@@ -87,7 +87,7 @@ const Profile = () => {
           className="text-2xl font-extrabold text-blue-700 tracking-wide cursor-pointer"
           onClick={() => navigate("/")}
         >
-          LoanMS
+          Lendly
         </span>
         <div className="flex items-center gap-4 relative" ref={dropdownRef}>
           <button

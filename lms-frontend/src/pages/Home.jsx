@@ -9,41 +9,41 @@ const PRODUCTS = {
   personal: {
     key: "personal",
     label: "Personal Loan",
-    min: 50000,
-    max: 1500000,
-    annualRate: 13.5,
+    min: 100000,
+    max: 1000000,
+    annualRate: 13,
     tenureMin: 12,
-    tenureMax: 84,
+    tenureMax: 60,
     blurb: "Flexible personal loans for medical, travel, education, or emergencies.",
   },
   home: {
     key: "home",
     label: "Home Loan",
-    min: 500000,
-    max: 10000000,
-    annualRate: 8.25,
-    tenureMin: 60,
-    tenureMax: 360,
+    min: 100000,
+    max: 1000000,
+    annualRate: 7.5,
+    tenureMin: 12,
+    tenureMax: 60,
     blurb: "Affordable home loans to buy, build, or renovate your house.",
   },
   business: {
     key: "business",
     label: "Business Loan",
-    min: 100000,
-    max: 5000000,
-    annualRate: 12.5,
+    min: 200000,
+    max: 1000000,
+    annualRate: 16,
     tenureMin: 12,
-    tenureMax: 120,
+    tenureMax: 240,
     blurb: "Quick business loans for working capital or expansion.",
   },
   education: {
     key: "education",
     label: "Education Loan",
-    min: 50000,
-    max: 2000000,
-    annualRate: 10.5,
+    min: 100000,
+    max: 500000,
+    annualRate: 11,
     tenureMin: 12,
-    tenureMax: 84,
+    tenureMax: 60,
     blurb: "Support your academic journey with flexible education loans.",
   },
 };
@@ -232,7 +232,7 @@ const Home = () => {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-2xl md:text-3xl font-bold text-blue-800 mb-4">About Us</h2>
           <p className="text-gray-700 text-lg">
-            LoanMS is dedicated to making loan management simple, transparent, and accessible for everyone.
+            Lendly is dedicated to making loan management simple, transparent, and accessible for everyone.
             Our platform empowers users to apply for loans, track their repayments, and manage their finances with ease.
             We believe in customer-centric service, security, and innovation to help you achieve your financial goals.
           </p>
@@ -400,7 +400,7 @@ const Home = () => {
 
       {/* Footer */}
       <footer className="bg-white border-t mt-auto py-6 px-6 text-center text-gray-600">
-        Contact: yasaswinikolluri28@gmail.com | &copy; {new Date().getFullYear()} LoanMS
+        Contact: yasaswinikolluri28@gmail.com | &copy; {new Date().getFullYear()} Lendly
       </footer>
     </div>
   );

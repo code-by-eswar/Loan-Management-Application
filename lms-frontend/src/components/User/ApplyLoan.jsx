@@ -1,5 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 /* Apply loan component for users to apply for loans */
 const ApplyLoan = () => {
@@ -146,7 +148,7 @@ if (!acceptedTerms) {
         },
       })
       .then(() => {
-        setMessage("Loan application submitted successfully.");
+        toast.success("Loan application submitted successfully.");
         setLoanDetails({
           productId: "",
           amount: "",
@@ -165,7 +167,7 @@ if (!acceptedTerms) {
       })
       .catch((err) => {
         console.error(err);
-        setMessage("Failed to apply for loan.");
+        toast.error("Failed to apply for loan.");
       });
   };
 
@@ -175,17 +177,6 @@ if (!acceptedTerms) {
         Apply for a Loan
       </h2>
 
-      {message && (
-        <div
-          className={`mb-6 px-4 py-3 rounded-lg text-center font-medium ${
-            message.includes("success")
-              ? "bg-green-100 text-green-700 border border-green-300"
-              : "bg-red-100 text-red-700 border border-red-300"
-          }`}
-        >
-          {message}
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Loan Product */}
@@ -242,7 +233,7 @@ if (!acceptedTerms) {
               value={loanDetails.termMonths}
               onChange={handleChange}
               required
-              min="1"
+              min="12"
               max={termLimit || undefined}
               className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
@@ -399,6 +390,8 @@ if (!acceptedTerms) {
           </button>
         </div>
       </form>
+      {/* Toast container */}
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
     </div>
   );
 };

@@ -13,6 +13,7 @@ export default function LoanStatus() {
   const [filterUserId, setFilterUserId] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filteredLoans, setFilteredLoans] = useState([]);
+  const [downloading, setDownloading] = useState(false); // ✅ new state
 
   const token = localStorage.getItem("token");
   const axiosConfig = { headers: { Authorization: `Bearer ${token}` } };
@@ -99,84 +100,75 @@ export default function LoanStatus() {
     monthlyData[month].total += 1;
   });
 
-  // Download CSV
+  // ✅ Updated Download CSV with spinner + delay
   const handleDownload = () => {
-    const headers = ["ID", "User", "Product", "Amount", "Purpose", "Officer", "Officer Remark", "Status"];
-    const rows = filteredLoans.map(l =>
-      [
-        l.id,
-        l.user?.name || "N/A",
-        l.product?.name || "N/A",
-        l.amount,
-        l.purpose || l.reason || "N/A",
-        l.reviewedBy?.name || "—",
-        l.officerRemark || "—",
-        l.status
-      ].join(",")
-    );
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "loan_statuses.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    setDownloading(true);
+
+    setTimeout(() => {
+      const headers = ["ID", "User", "Product", "Amount", "Purpose", "Officer", "Officer Remark", "Status"];
+      const rows = filteredLoans.map(l =>
+        [
+          l.id,
+          l.user?.name || "N/A",
+          l.product?.name || "N/A",
+          l.amount,
+          l.purpose || l.reason || "N/A",
+          l.reviewedBy?.name || "—",
+          l.officerRemark || "—",
+          l.status
+        ].join(",")
+      );
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "loan_statuses.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      setDownloading(false);
+      showToast("CSV downloaded successfully ✅", true);
+    }, 2500); // ⏳ 2.5s delay
   };
+
   const maxTotal = Math.max(...monthlyData.map(d => d.total));
-const niceMax = Math.ceil(maxTotal / 5) * 5;
+  const niceMax = Math.ceil(maxTotal / 5) * 5;
+
   return (
     <>
       <h2 className="text-xl font-bold text-blue-800 mb-3 tracking-tight text-center">Loan Applications</h2>
 
-      {/* Dashboard Section (stacked vertically) */}
+      {/* Dashboard Section */}
       <div className="bg-white p-4 rounded shadow mb-4 flex flex-wrap justify-center gap-20">
+        {/* Pie Chart */}
+        <div className="flex flex-col items-center min-w-[350px]">
+          <h3 className="font-bold text-sm mb-2">Loan Status Distribution</h3>
+          <PieChart width={350} height={250}>
+            <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} dataKey="value" label>
+              {pieData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              ))}
+            </Pie>
+            <Tooltip />
+            <Legend layout="horizontal" verticalAlign="bottom" align="center" iconType="circle"
+              wrapperStyle={{ fontSize: '12px', marginTop: '10px', marginLeft: '1px' }} />
+          </PieChart>
+        </div>
 
-  {/* Pie Chart */}
-  <div className="flex flex-col items-center min-w-[350px]">
-  <h3 className="font-bold text-sm mb-2">Loan Status Distribution</h3>
-  <PieChart width={350} height={250}>
-    <Pie
-      data={pieData}
-      cx="50%"
-      cy="50%"
-      outerRadius={80}
-      dataKey="value"
-      label
-    >
-      {pieData.map((entry, index) => (
-        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-      ))}
-    </Pie>
-    <Tooltip />
-    <Legend
-      layout="horizontal"
-      verticalAlign="bottom"
-      align="center"
-      iconType="circle"
-      wrapperStyle={{ fontSize: '12px', marginTop: '10px', marginLeft: '1px' }}
-    />
-  </PieChart>
-</div>
-
-  {/* Bar Chart */}
-  <div className="flex flex-col items-center min-w-[350px]">
-    <h3 className="font-bold text-sm mb-2">Monthly Loan Applications</h3>
-    <BarChart width={350} height={250} data={monthlyData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-      <CartesianGrid strokeDasharray="3 3" />
-      <XAxis dataKey="month" />
-      <YAxis
-  type="number"
-  domain={[0, niceMax]}
-  tickCount={niceMax / 5 + 1}
-/>
-      <Tooltip />
-      <Legend wrapperStyle={{ fontSize: '12px' }} />
-      <Bar dataKey="total" fill="#3b82f6" barSize={25} />
-    </BarChart>
-  </div>
-
-</div>
+        {/* Bar Chart */}
+        <div className="flex flex-col items-center min-w-[350px]">
+          <h3 className="font-bold text-sm mb-2">Monthly Loan Applications</h3>
+          <BarChart width={350} height={250} data={monthlyData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="month" />
+            <YAxis type="number" domain={[0, niceMax]} tickCount={niceMax / 5 + 1} />
+            <Tooltip />
+            <Legend wrapperStyle={{ fontSize: '12px' }} />
+            <Bar dataKey="total" fill="#3b82f6" barSize={25} />
+          </BarChart>
+        </div>
+      </div>
 
       {/* Summary Badges */}
       <div className="flex flex-wrap gap-2 mb-4 text-xs justify-center">
@@ -210,11 +202,26 @@ const niceMax = Math.ceil(maxTotal / 5) * 5;
           <option value="PENDING">Pending</option>
           <option value="REVIEWED">Reviewed</option>
         </select>
+
+        {/* ✅ Download CSV Button */}
         <button
           onClick={handleDownload}
-          className="flex items-center gap-1 bg-blue-600 text-white px-2 py-1 rounded shadow hover:bg-blue-700 text-xs"
+          disabled={downloading}
+          className="flex items-center gap-1 bg-blue-600 text-white px-2 py-1 rounded shadow hover:bg-blue-700 text-xs disabled:opacity-60"
         >
-          <FiDownload /> Download CSV
+          {downloading ? (
+            <>
+              <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+              </svg>
+              Preparing CSV...
+            </>
+          ) : (
+            <>
+              <FiDownload /> Download CSV
+            </>
+          )}
         </button>
       </div>
 

@@ -60,7 +60,7 @@ const Login = () => {
     <div className="min-h-screen flex flex-col background-image">
       {/* Navbar */}
       <nav className="flex items-center justify-between px-6 py-4 bg-white shadow-md sticky top-0 z-50">
-        <span className="text-xl font-bold text-blue-700">LoanMS</span>
+        <span className="text-xl font-bold text-blue-700">Lendly</span>
         <div className="flex gap-6">
           <Link
             to="/"

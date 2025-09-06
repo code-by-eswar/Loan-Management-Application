@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Banknote } from "lucide-react";
 import { FiDownload, FiSearch } from "react-icons/fi";
 
 const AdminLoanManager = () => {
@@ -18,8 +18,11 @@ const AdminLoanManager = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
+  const [updateToast, setUpdateToast] = useState("");
+  const [deleteToast, setDeleteToast] = useState("");
   const token = localStorage.getItem("token");
 
+  // Validation
   const validateField = (name, value) => {
     let error = "";
 
@@ -32,7 +35,7 @@ const AdminLoanManager = () => {
     if (name === "tenureMonths") {
       const tenure = Number(value);
       if (isNaN(tenure) || tenure <= 0) error = "Tenure must be positive";
-      else if (tenure > 240) error = "Tenure cannot exceed 240 months (20 years)";
+      else if (tenure > 240) error = "Tenure cannot exceed 240 months";
     }
 
     if (name === "minAmount") {
@@ -104,6 +107,13 @@ const AdminLoanManager = () => {
       setForm({ name: "", interestRate: "", tenureMonths: "", minAmount: "", maxAmount: "" });
       setErrors({});
       setEditingId(null);
+      if (editingId) {
+        setUpdateToast("✅ Loan Product details updated");
+        setTimeout(() => setUpdateToast(""), 2500);
+      } else {
+        setUpdateToast("✅ New loan product added");
+        setTimeout(() => setUpdateToast(""), 2500);
+      }
     } catch (err) {
       console.error("Error saving loan product:", err);
     }
@@ -137,16 +147,10 @@ const AdminLoanManager = () => {
       setShowDeleteModal(false);
       setDeleteId(null);
       setDeleteError("");
+      setDeleteToast("❌ Loan Product deleted");
+      setTimeout(() => setDeleteToast(""), 2500);
     } catch (err) {
-      const backendMsg = err?.response?.data || err?.message || "";
-      if (
-        backendMsg.toString().includes("foreign key constraint fails") ||
-        backendMsg.toString().includes("Error Code: 1451")
-      ) {
-        setDeleteError("Cannot delete this loan product because it is being used by other records.");
-      } else {
-        setDeleteError("Error deleting loan product. Cannot delete this loan product because it is being used by other records.");
-      }
+      setDeleteError("Error deleting loan product. It may be in use.");
     }
   };
 
@@ -155,15 +159,27 @@ const AdminLoanManager = () => {
   );
 
   return (
-    <>
-      {/* Form */}
-      <div className="bg-white rounded shadow p-4 mb-6">
-        <h2 className="text-lg font-bold mb-4 text-blue-800">
-          {editingId ? "Edit Loan Product" : "Add New Loan Product"}
+    <div className="">
+      {/* Toasts */}
+      {updateToast && (
+        <div className="fixed top-8 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-xl shadow-lg z-50 animate-bounce text-lg font-semibold">
+          {updateToast}
+        </div>
+      )}
+      {deleteToast && (
+        <div className="fixed top-20 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-xl shadow-lg z-50 animate-bounce text-lg font-semibold">
+          {deleteToast}
+        </div>
+      )}
+
+      {/* Form Card */}
+      <div className="bg-white rounded-2xl shadow-xl p-6 mb-8 border-t-4 border-blue-500">
+        <h2 className="text-xl font-bold mb-4 text-blue-800 flex items-center gap-2">
+          {editingId ? "Edit Loan Product" : "Add Loan Product"}
         </h2>
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { placeholder: "Loan Name", name: "name", type: "text" },
+            { placeholder: "Loan Name", name: "name" },
             { placeholder: "Interest Rate (%)", name: "interestRate" },
             { placeholder: "Tenure (Months)", name: "tenureMonths" },
             { placeholder: "Min Amount", name: "minAmount" },
@@ -171,12 +187,12 @@ const AdminLoanManager = () => {
           ].map((field) => (
             <div key={field.name}>
               <input
-                type={field.type || "text"}
+                type="text"
                 placeholder={field.placeholder}
                 value={form[field.name]}
                 onChange={(e) => handleChange(field.name, e.target.value)}
                 required
-                className="p-2 rounded border text-sm w-full"
+                className="p-3 rounded-lg border w-full text-sm shadow-sm focus:ring-2 focus:ring-blue-400 outline-none"
               />
               {errors[field.name] && (
                 <p className="text-red-500 text-xs mt-1">{errors[field.name]}</p>
@@ -185,57 +201,60 @@ const AdminLoanManager = () => {
           ))}
           <button
             type="submit"
-            className="col-span-1 md:col-span-3 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-700 text-sm"
+            className="col-span-1 md:col-span-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-md"
           >
-            {editingId ? "Update Product" : "Add Product"}
+            <PlusCircle size={18} /> {editingId ? "Update Product" : "Add Product"}
           </button>
         </form>
       </div>
 
-      {/* Search */}
-      <div className="flex items-center bg-white rounded shadow px-2 py-1 w-full md:w-1/4">
-                <FiSearch className="text-blue-500 mr-2" />
-                <input
-                  type="text"
-                  placeholder="Filter by Name "
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="outline-none w-full bg-transparent text-xs"
-                />
-              </div>
+      {/* Search Bar */}
+      <div className="flex items-center bg-white rounded-lg shadow px-3 py-2 w-full md:w-1/3 mb-6">
+        <FiSearch className="text-blue-500 mr-2" />
+        <input
+          type="text"
+          placeholder="Search Loan Products..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="outline-none w-full bg-transparent text-sm"
+        />
+      </div>
 
       {/* Product Table */}
-      <div className="bg-white rounded shadow p-4">
-        <h2 className="text-lg font-bold mb-4 text-blue-800">Loan Products</h2>
-        <div className="overflow-x-auto rounded border">
-          <table className="min-w-full text-xs">
-            <thead className="bg-blue-100 text-blue-800">
+      <div className="bg-white rounded-2xl shadow-lg p-4">
+        <h2 className="text-xl font-bold mb-4 text-blue-800">Loan Products</h2>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm border rounded-lg overflow-hidden">
+            <thead className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 sticky top-0">
               <tr>
                 {["Name", "Rate (%)", "Tenure", "Min ₹", "Max ₹", "Action"].map((header) => (
-                  <th key={header} className="p-2 border text-left">{header}</th>
+                  <th key={header} className="p-3 border text-left font-semibold">{header}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {filteredProducts.length > 0 ? (
-                filteredProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-gray-50">
-                    <td className="p-2 border font-semibold">{p.name}</td>
-                    <td className="p-2 border">{p.interestRate}</td>
-                    <td className="p-2 border">{p.tenureMonths}</td>
-                    <td className="p-2 border">₹{p.minAmount}</td>
-                    <td className="p-2 border">₹{p.maxAmount}</td>
-                    <td className="p-2 border">
+                filteredProducts.map((p, idx) => (
+                  <tr
+                    key={p.id}
+                    className={`hover:bg-blue-50 transition-colors ${idx % 2 === 0 ? "bg-gray-50" : "bg-white"}`}
+                  >
+                    <td className="p-3 border font-semibold">{p.name}</td>
+                    <td className="p-3 border">{p.interestRate}</td>
+                    <td className="p-3 border">{p.tenureMonths}</td>
+                    <td className="p-3 border">₹{p.minAmount}</td>
+                    <td className="p-3 border">₹{p.maxAmount}</td>
+                    <td className="p-3 border">
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleEdit(p)}
-                          className="flex items-center gap-1 bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded font-semibold text-xs"
+                          className="flex items-center gap-1 bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded-lg font-semibold text-xs transition"
                         >
                           <Pencil size={14} /> Edit
                         </button>
                         <button
                           onClick={() => handleDelete(p.id)}
-                          className="flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded font-semibold text-xs"
+                          className="flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg font-semibold text-xs transition"
                         >
                           <Trash2 size={14} /> Delete
                         </button>
@@ -245,8 +264,8 @@ const AdminLoanManager = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="text-center py-6 text-gray-400">
-                    No loan products found.
+                  <td colSpan="6" className="text-center py-10 text-gray-400 text-lg">
+                    🚫 No loan products found.
                   </td>
                 </tr>
               )}
@@ -255,10 +274,10 @@ const AdminLoanManager = () => {
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Modal */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm animate-fade-in">
+          <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm animate-fade-in">
             <h3 className="text-lg font-bold mb-2 text-red-600">Confirm Deletion</h3>
             <p className="mb-4 text-gray-700">Are you sure you want to delete this loan product? This action cannot be undone.</p>
             {deleteError && (
@@ -269,14 +288,13 @@ const AdminLoanManager = () => {
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => { setShowDeleteModal(false); setDeleteId(null); setDeleteError(""); }}
-                className="px-4 py-2 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 font-semibold"
+                className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 font-semibold"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmDelete}
-                className="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600 font-semibold"
-                disabled={!!deleteError}
+                className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 font-semibold"
               >
                 Delete
               </button>
@@ -284,7 +302,7 @@ const AdminLoanManager = () => {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

@@ -1,7 +1,6 @@
 // qaData.js
-// ✅ Large, structured knowledge base for your Loan Assistant (≈300 entries)
-// Keys can be short keywords OR natural phrases. Matching is handled in ChatBot.jsx.
-// You can safely add/edit items here without touching the chat logic.
+// ✅ Optimized knowledge base for your Loan Assistant with improved matching
+// Keys are now more natural language focused to match the improved algorithm
  
 const qaData = {
   // ===== Greetings (30) =====
@@ -20,8 +19,8 @@ const qaData = {
   "whats up": "All good here! How about you?",
   sup: "Not much 😎, how can I help?",
   yo: "Yo! 👊 How can I assist?",
-  "how are you": "I’m doing great 🤖, thanks for asking!",
-  thanks: "You’re welcome 🙌!",
+  "how are you": "I'm doing great 🤖, thanks for asking!",
+  thanks: "You're welcome 🙌!",
   "thank you": "Always happy to help! 😊",
   bye: "Goodbye 👋, have a great day!",
   "see you": "See you soon 👋!",
@@ -30,7 +29,7 @@ const qaData = {
   ok: "Got it 👍",
   okay: "Alright! ✅",
   fine: "Glad to hear that 😊",
-  good: "That’s great! 🎉",
+  good: "That's great! 🎉",
   awesome: "Awesome! 🚀",
   great: "Great to know! 🌟",
   cool: "Cool 😎",
@@ -40,26 +39,30 @@ const qaData = {
   "my name is": "Got it! 👋 Hi {name}, how can I help you today?",
   "i am": "Nice to meet you, {name}! 😊",
   "this is": "Hello {name}, how can I assist you today?",
-  "call me": "Sure {name}, I’ll remember that!",
+  "call me": "Sure {name}, I'll remember that!",
   "name is": "Hi {name}, great to know you! 😊",
  
-  // ===== Loan Application (30) =====
+  // ===== Loan Application (Enhanced for natural language) =====
   "apply loan":
     "To apply for a loan, visit the 'Apply Loan' section and submit your details ➕.",
-  "apply process":
-    "Go to 'Apply Loan', fill in your details, upload documents, and submit 📌.",
+  "how to apply for loan":
+    "Go to 'Apply Loan', fill in your details, and submit 📌.",
   "loan process":
     "Loan process: Apply → Officer Review → Admin Approval → Sanction Letter ✅.",
   "loan eligibility":
     "Eligibility depends on income, credit score, and loan type.",
-  eligibility:
+  "am i eligible for loan":
     "Loan eligibility requires stable income, good credit score, and valid documents.",
+  "what is loan eligibility":
+    "Eligibility depends on income, credit score, and loan type.",
   "loan purpose":
     "Loans can be used for education, business, medical, or personal needs.",
   "required documents":
     "You need ID proof, income proof, and address proof 📑.",
   "loan documents":
     "Required documents: ID proof (Aadhaar/PAN), income proof, address proof 📑.",
+  "documents needed":
+    "You need ID proof, income proof, and address proof for loan application.",
   "how to apply":
     "Go to 'Apply Loan', enter details, upload documents, and submit 📝.",
   "loan application steps":
@@ -96,7 +99,7 @@ const qaData = {
   "loan application status":
     "Check your application status in the 'Loan Status' tab 📊.",
  
-  // ===== Loan Status (20) =====
+  // ===== Loan Status (Enhanced) =====
   "loan status": "Check your loan status under the 'Loan Status' tab 📊.",
   "pending loan":
     "Pending status means your application is under officer review ⏳.",
@@ -121,17 +124,17 @@ const qaData = {
   "loan status pending":
     "Pending means your application awaits officer review.",
   "loan status approved": "Approved means admin has cleared your loan.",
-  "loan status rejected": "Rejected means your loan didn’t meet criteria.",
+  "loan status rejected": "Rejected means your loan didn't meet criteria.",
   "track loan": "Track your loan progress in the 'Loan Status' section.",
   "loan processing status": "View processing status in the dashboard.",
   "loan application progress":
     "Check application progress in the 'Loan Status' tab.",
   "loan status not updated":
-    "If status isn’t updated, contact support via Help Desk.",
+    "If status isn't updated, contact support via Help Desk.",
   "loan status email": "Status updates are sent to your registered email.",
   "loan status sms": "SMS updates are sent for major status changes.",
  
-  // ===== EMI (30) =====
+  // ===== EMI (Enhanced with natural language) =====
   "emi schedule": "View your EMI schedule under 'EMI Schedule' 📅.",
   repayment: "Repay loans via EMIs; check schedule in the EMI section 💰.",
   "emi status": "EMI statuses: PAID, DUE, or OVERDUE.",
@@ -143,6 +146,8 @@ const qaData = {
   "emi calculator":
     "EMI = [P × R × (1+R)^N] ÷ [(1+R)^N – 1]. P=Principal, R=Rate/12, N=Tenure (months).",
   "calculate emi": "Use the EMI Calculator tool to compute your EMI 📊.",
+  "how to calculate emi":
+    "EMI = [P × R × (1+R)^N] ÷ [(1+R)^N – 1]. P=Principal, R=Rate/12, N=Tenure (months).",
   "emi due": "Due EMIs are listed in the 'EMI Schedule' section.",
   "emi paid": "Paid EMIs are marked as completed in the schedule.",
   "emi overdue fee": "Overdue EMIs incur a 1–2% monthly late fee.",
@@ -165,7 +170,7 @@ const qaData = {
   "emi payment delay": "Delayed EMI payments attract penalties.",
   "emi payment early": "Early EMI payments reduce interest costs.",
  
-  // ===== Interest Rates (20) =====
+  // ===== Interest Rates (Enhanced) =====
   "interest rate": "Interest rates vary by loan type and tenure 📈.",
   "personal loan interest": "Personal loans have rates of 10–14%.",
   "home loan interest": "Home loans have lower rates of 7–9% 🏠.",
@@ -192,7 +197,7 @@ const qaData = {
     "Rates depend on credit score, income, and loan type.",
   "interest rate tenure": "Longer tenures may have higher interest rates.",
  
-  // ===== Loan Products (20) =====
+  // ===== Loan Products (Enhanced) =====
   "loan types":
     "We offer Personal, Home, Education, and Business loans 🏠💼🎓.",
   "personal loan":
@@ -211,7 +216,7 @@ const qaData = {
   "home renovation loan": "Home renovation loans fund repairs and upgrades.",
   "secured loan": "Secured loans require collateral (e.g., home loans).",
   "unsecured loan":
-    "Unsecured loans don’t need collateral (e.g., personal loans).",
+    "Unsecured loans don't need collateral (e.g., personal loans).",
   "short term loan": "Short-term loans have tenures of 1–5 years.",
   "long term loan": "Long-term loans extend up to 30 years.",
   "loan for professionals":
@@ -219,20 +224,18 @@ const qaData = {
   "specialized loan programs":
     "We offer loans for specific groups like professionals and farmers.",
  
-  // ===== BFS Domain Knowledge (50) =====
-  npa:
-    "NPA (Non-Performing Asset) is a loan overdue >90 days, impacting bank health.",
+  // ===== BFS Domain Knowledge (Enhanced) =====
+  npa: "NPA (Non-Performing Asset) is a loan overdue >90 days, impacting bank health.",
   kyc: "KYC (Know Your Customer) verifies identity to prevent fraud.",
-  neft:
-    "NEFT: National Electronic Funds Transfer, batch-processed fund transfers.",
+  neft: "NEFT: National Electronic Funds Transfer, batch-processed fund transfers.",
   rtgs: "RTGS: Real-Time Gross Settlement for instant high-value transfers.",
   upi: "UPI: Unified Payments Interface for instant 24/7 mobile transfers 📱.",
   "credit score":
     "Credit score (300–900) measures creditworthiness; higher scores improve loan chances.",
-  cibil: "CIBIL score is India’s common credit score, ranging from 300–900.",
+  cibil: "CIBIL score is India's common credit score, ranging from 300–900.",
   "repo rate":
-    "Repo Rate is RBI’s lending rate to banks; lower rates mean cheaper loans.",
-  inflation: "Inflation reduces money’s value, affecting loan interest rates.",
+    "Repo Rate is RBI's lending rate to banks; lower rates mean cheaper loans.",
+  inflation: "Inflation reduces money's value, affecting loan interest rates.",
   "mutual funds": "Mutual funds pool money to invest in stocks/bonds 📈.",
   "fixed deposit": "FD: Fixed investment with guaranteed interest returns.",
   "recurring deposit": "RD: Monthly deposits earning fixed interest.",
@@ -281,14 +284,14 @@ const qaData = {
   bonds: "Bonds are debt instruments with fixed interest returns.",
   insurance: "Insurance protects against financial loss (e.g., life, health).",
  
-  // ===== Officer Role (15) =====
+  // ===== Officer Role (Enhanced) =====
   "officer review":
     "Loan officers review applications before admin approval 👨‍💼.",
   review:
     "Officers review your application and documents before admin approval 📝.",
   "officer remarks": "Officers add remarks on document or eligibility issues.",
   "officer action":
-    "Officers verify and forward applications but don’t approve loans.",
+    "Officers verify and forward applications but don't approve loans.",
   "officer role": "Officers verify documents and check loan eligibility.",
   "officer verification":
     "Officers ensure documents are complete and authentic.",
@@ -306,7 +309,7 @@ const qaData = {
     "Officers update application status post-review.",
   "officer escalation": "Escalate officer issues via the Help Desk.",
  
-  // ===== Admin Role (15) =====
+  // ===== Admin Role (Enhanced) =====
   "admin approval": "Admins approve or reject loans after officer review ✅❌.",
   "admin action": "Admins have the authority to approve or reject loans.",
   "loan sanction": "Admin approval allows downloading the sanction letter 📄.",
@@ -324,9 +327,9 @@ const qaData = {
   "admin approval process": "Admins review and approve/reject applications.",
   "admin query": "Submit admin queries via the Help Desk.",
  
-  // ===== Documents (20) =====
+  // ===== Documents (Enhanced) =====
   "sanction letter":
-    "Download your sanction letter from 'Documents' after approval 📄.",
+    "Download your sanction letter from 'Loan Status' after approval 📄.",
   "upload documents": "Upload all required documents during loan application.",
   "document verification": "Officers verify documents before admin review.",
   "document list": "Required: ID proof, income proof, address proof.",
@@ -351,7 +354,7 @@ const qaData = {
     "Education loans need admission and income proof.",
   "document for business loan": "Business loans need ITR and business proof.",
  
-  // ===== Dashboard & Features (20) =====
+  // ===== Dashboard & Features (Enhanced) =====
   dashboard: "Your dashboard displays Loan Status, EMI, and more 📊.",
   notifications:
     "Notifications alert you about EMI due dates and loan updates 🔔.",
@@ -374,25 +377,25 @@ const qaData = {
   "chart download": "Download charts from the dashboard.",
   "dashboard login": "Log in to access your dashboard.",
  
-  // ===== Time & Processing (15) =====
+  // ===== Time & Processing (Enhanced) =====
   "loan processing time": "Loan processing takes 2–3 working days ⏳.",
   "processing time": "Loan processing typically takes 2–3 working days ⏳.",
   "review time": "Officer reviews take 1–2 days.",
   "approval time": "Admin approval takes 24 hours after officer review.",
   "sanction letter time":
-    "Sanction letter is issued within 24 hours of approval.",
+    "Sanction letter is issued within 5 seconds of approval.",
   "loan disbursement time": "Loan disbursement takes 1–2 days post-approval.",
   "emi schedule time": "EMI schedule is generated after sanction.",
   "application processing time": "Applications are processed in 2–3 days.",
   "document processing time": "Document processing takes 1–2 days.",
-  "status update time": "Status updates take 1–2 days.",
+  "status update time": "Status updates take 2-3 seconds",
   "notification time": "Notifications are sent instantly for updates.",
   "payment processing time": "EMI payments take 1–3 days to process.",
   "cheque processing time": "Cheque payments take 3–5 days.",
   "online payment time": "Online payments will be instant when available.",
   "loan rejection time": "Rejection notifications are sent within 24 hours.",
  
-  // ===== Technical / Errors (30) =====
+  // ===== Technical / Errors (Enhanced) =====
   error: "For errors, check your input or try again later.",
   "400 error":
     "400 error: Bad request – ensure all fields are filled correctly.",
@@ -408,17 +411,17 @@ const qaData = {
   "503 error": "503 error: Service unavailable; try again later.",
   "connection error": "Connection error; check your internet.",
   "slow loading": "Slow loading may be due to network or server issues.",
-  "page not loading": "If a page doesn’t load, refresh or try later.",
+  "page not loading": "If a page doesn't load, refresh or try later.",
   "upload error": "Upload errors occur due to incorrect file format or size.",
   "payment error": "Payment errors may stem from bank issues; contact support.",
   "emi payment error": "EMI payment errors require bank or support contact.",
   "notification error":
     "Notification errors may be due to settings; check dashboard.",
   "login error": "Login errors occur due to incorrect email or OTP.",
-  "otp not received": "If OTP isn’t received, check email or resend.",
+  "otp not received": "If OTP isn't received, check email or resend.",
   "email not received": "Check spam/junk for emails or contact support.",
   "sms not received":
-    "If SMS isn’t received, verify your number or contact support.",
+    "If SMS isn't received, verify your number or contact support.",
   "invalid input": "Invalid input; ensure all fields have correct data.",
   "form error": "Form errors occur due to missing or incorrect data.",
   "submission error": "Submission errors may require a retry or support.",
@@ -427,7 +430,7 @@ const qaData = {
   "app crash": "If the app crashes, reinstall or contact support.",
   "browser issue": "Use Chrome or Firefox for the best experience.",
  
-  // ===== Extra Help (25) =====
+  // ===== Extra Help (Enhanced) =====
   "contact support": "Reach support via the Help Desk or call 📞.",
   "customer care": "Call customer care for urgent issues ☎️.",
   "help desk": "Visit the Help Desk for FAQs and live support.",
@@ -456,7 +459,7 @@ const qaData = {
   "support for otp": "OTP support is available via the Help Desk.",
   "support for errors": "Error support is available via the Help Desk.",
  
-  // ===== Miscellaneous (10) =====
+  // ===== Miscellaneous (Enhanced) =====
   "loan benefits": "Loans offer financial flexibility and quick disbursal.",
   "loan risks": "Loans carry risks like interest costs and default penalties.",
   "bank services": "Services include loans, deposits, and digital banking.",
@@ -545,5 +548,3 @@ export const STOPWORDS = new Set([
 ]);
  
 export default qaData;
- 
- 

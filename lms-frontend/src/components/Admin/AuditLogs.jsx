@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Cell, Legend, Pie, PieChart, Tooltip } from "recharts";
+import { FiDownload } from "react-icons/fi";
 
 const ACTION_COLORS = {
   ALL: "#838fa3ff",      // gray
@@ -176,9 +177,9 @@ const AuditLogs = () => {
 
   <button
     onClick={downloadCSV}
-    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition flex items-center gap-2 font-semibold"
   >
-    Download CSV
+    <FiDownload size={18} /> Download CSV
   </button>
 </div>
       {/* Loading & Error */}

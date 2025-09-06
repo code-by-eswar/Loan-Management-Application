@@ -9,6 +9,9 @@ export default function AdminSupportRequests() {
   const [loading, setLoading] = useState(true);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [resolutionText, setResolutionText] = useState("");
+  const [resolutionError, setResolutionError] = useState("");
+  const [modalAnim, setModalAnim] = useState(false);
   const [filter, setFilter] = useState("all"); // 'all', 'pending', 'resolved'
   const [toast, setToast] = useState("");
 
@@ -39,25 +42,33 @@ export default function AdminSupportRequests() {
 
   const handleResolveClick = (request) => {
     setSelectedRequest(request);
+    setResolutionText("");
     setShowConfirm(true);
+    setTimeout(() => setModalAnim(true), 50); // trigger animation
   };
 
   const confirmResolve = async () => {
+    if (!resolutionText.trim()) {
+      setResolutionError("Resolution is required.");
+  setTimeout(() => setResolutionError("") , 2000);
+      return;
+    }
+    setResolutionError("");
     try {
       await axios.put(
         `http://localhost:8080/api/admin/support/${selectedRequest.id}/status?status=1`,
-        {},
+        { resolution: resolutionText }, // send resolution text
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
-      setShowConfirm(false);
+      setModalAnim(false);
+      setTimeout(() => setShowConfirm(false), 300); // allow animation out
       setSelectedRequest(null);
-      setToast("Request marked as resolved!");
+      setToast("✅ Resolved successfully!");
       fetchSupportRequests();
-
       setTimeout(() => setToast(""), 3000);
     } catch (err) {
       console.error("Error updating request", err);
@@ -85,7 +96,7 @@ export default function AdminSupportRequests() {
 
       {/* Toast message */}
       {toast && (
-        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded shadow">
+        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded shadow animate-bounce">
           {toast}
         </div>
       )}
@@ -185,25 +196,34 @@ export default function AdminSupportRequests() {
 
       {/* Custom Confirmation Popup */}
       {showConfirm && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white rounded-lg shadow-lg p-6 w-96">
-            <h2 className="text-lg font-semibold mb-4">Confirm Action</h2>
-            <p className="mb-6">
-              Are you sure you want to mark this request as{" "}
-              <span className="font-bold text-green-600">Resolved</span>?
-            </p>
-            <div className="flex justify-end gap-4">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
+          <div className={`bg-white border-2 border-blue-200 rounded-xl shadow-xl p-8 w-96 transform transition-all duration-300 ${modalAnim ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}>
+            <h2 className="text-xl font-bold mb-2 text-blue-700">Resolve Support Request</h2>
+            <p className="mb-2 text-blue-600 font-medium">Enter your resolution below:</p>
+            <textarea
+              className="w-full border border-blue-300 rounded p-3 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-400 transition bg-blue-50 text-blue-900 placeholder-blue-400 font-medium"
+              rows={3}
+              value={resolutionText}
+              onChange={e => setResolutionText(e.target.value)}
+              placeholder="Type your resolution..."
+              autoFocus
+              required
+            />
+            {resolutionError && (
+              <div className="text-red-500 font-semibold mb-2 animate-pulse">{resolutionError}</div>
+            )}
+            <div className="flex justify-end gap-4 mt-2">
               <button
-                onClick={() => setShowConfirm(false)}
-                className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                onClick={() => { setModalAnim(false); setTimeout(() => setShowConfirm(false), 300); }}
+                className="px-4 py-2 bg-gray-200 text-blue-700 rounded font-bold shadow hover:bg-gray-300 transition"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmResolve}
-                className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+                className="px-4 py-2 bg-blue-600 text-white rounded font-bold shadow hover:bg-blue-700 transition"
               >
-                Yes, Resolve
+                Resolve
               </button>
             </div>
           </div>

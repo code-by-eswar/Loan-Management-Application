@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { FiSearch } from "react-icons/fi";
+import { Users } from "lucide-react";
 
 export default function ManageUsers() {
   const [users, setUsers] = useState([]);
@@ -11,11 +13,9 @@ export default function ManageUsers() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     axios
-  .get("http://localhost:8080/api/admin/users/role/BORROWER", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+      .get("http://localhost:8080/api/admin/users/role/BORROWER", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
       .then((res) => {
         setUsers(res.data);
         setFiltered(res.data);
@@ -62,59 +62,68 @@ export default function ManageUsers() {
   };
 
   return (
-    <>
-      <h1 className="text-xl font-bold text-blue-800 mb-3 tracking-tight">Borrower User Management</h1>
-      <div className="mb-3 flex flex-col md:flex-row md:items-center gap-2">
+    <div className="">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-6">
+        
+        <h1 className="text-2xl font-extrabold text-blue-800 tracking-tight">
+          Borrower User Management
+        </h1>
+      </div>
+
+      {/* Search Bar */}
+      <div className="mb-5 flex items-center w-full md:w-1/3 bg-white rounded-full shadow px-3 py-2 border border-gray-200">
+        <FiSearch className="text-blue-500 mr-2" />
         <input
           type="text"
-          placeholder="Search by name or email"
+          placeholder="Search by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full md:w-1/3 px-2 py-1 border rounded shadow text-xs"
+          className="flex-1 outline-none text-sm bg-transparent"
         />
       </div>
-      <div className="overflow-x-auto rounded border">
-        <table className="min-w-full text-xs">
-          <thead className="bg-blue-100 text-blue-800">
+
+      {/* Table */}
+      <div className="overflow-x-auto rounded-xl border bg-white shadow">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800">
             <tr>
-              <th
-                className="p-2 text-left cursor-pointer select-none"
-                onClick={() => toggleSort("id")}
-              >
-                <span className="flex items-center gap-1">
-                  ID
-                  {sortField === "id" && (
-                    <span className={`transition-transform duration-200 ${sortOrder === "asc" ? "rotate-0" : "rotate-180"}`}>▲</span>
-                  )}
-                </span>
-              </th>
-              <th
-                className="p-2 text-left cursor-pointer select-none"
-                onClick={() => toggleSort("name")}
-              >
-                <span className="flex items-center gap-1">
-                  Name
-                  {sortField === "name" && (
-                    <span className={`transition-transform duration-200 ${sortOrder === "asc" ? "rotate-0" : "rotate-180"}`}>▲</span>
-                  )}
-                </span>
-              </th>
-              <th className="p-2 text-left">Email</th>
-              <th className="p-2 text-left">Role</th>
+              {["id", "name"].map((field) => (
+                <th
+                  key={field}
+                  className="p-3 text-left cursor-pointer select-none"
+                  onClick={() => toggleSort(field)}
+                >
+                  <span className="flex items-center gap-1 font-semibold">
+                    {field === "id" ? "ID" : "Name"}
+                    {sortField === field && (
+                      <span
+                        className={`transition-transform duration-200 ${
+                          sortOrder === "asc" ? "rotate-0" : "rotate-180"
+                        }`}
+                      >
+                        ▲
+                      </span>
+                    )}
+                  </span>
+                </th>
+              ))}
+              <th className="p-3 text-left font-semibold">Email</th>
+              <th className="p-3 text-left font-semibold">Role</th>
             </tr>
           </thead>
-          <tbody className="bg-white text-gray-700">
+          <tbody>
             {filtered.length > 0 ? (
               filtered.map((user) => (
                 <tr
                   key={user.id}
-                  className="hover:bg-blue-50 transition-all"
+                  className="hover:bg-blue-50 hover:shadow-sm transition-all duration-200"
                 >
-                  <td className="p-2 font-semibold">{user.id}</td>
-                  <td className="p-2 font-medium">{user.name}</td>
-                  <td className="p-2">{user.email}</td>
-                  <td className="p-2">
-                    <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                  <td className="p-3 font-semibold text-gray-800">{user.id}</td>
+                  <td className="p-3 font-medium">{user.name}</td>
+                  <td className="p-3 text-gray-600">{user.email}</td>
+                  <td className="p-3">
+                    <span className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-3 py-1 rounded-full text-xs shadow">
                       {user.role}
                     </span>
                   </td>
@@ -122,14 +131,17 @@ export default function ManageUsers() {
               ))
             ) : (
               <tr>
-                <td colSpan="4" className="text-center py-4 text-purple-400">
-                  No users found.
+                <td
+                  colSpan="4"
+                  className="text-center py-6 text-gray-400 italic"
+                >
+                  No users found ✨
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }
